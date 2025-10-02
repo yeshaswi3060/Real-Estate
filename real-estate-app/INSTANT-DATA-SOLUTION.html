@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 INSTANT Google Sheets Data Solution</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .title {
+            font-size: 36px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        
+        .urgent-badge {
+            display: inline-block;
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 700;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .instructions {
+            background: #f8f9fa;
+            border: 2px solid #007bff;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+        
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .step-number {
+            background: #007bff;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        .step-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .step-description {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.6);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4);
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 123, 255, 0.6);
+        }
+        
+        .sheet-link {
+            display: block;
+            background: #e3f2fd;
+            border: 2px solid #2196f3;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            text-decoration: none;
+            color: #1976d2;
+            font-weight: 600;
+            font-size: 18px;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .sheet-link:hover {
+            background: #bbdefb;
+            transform: translateY(-2px);
+        }
+        
+        .data-preview {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">🚀 INSTANT DATA SOLUTION</div>
+            <div class="subtitle">Get your data into Google Sheets RIGHT NOW!</div>
+            <div class="urgent-badge">⚡ WORKING SOLUTION</div>
+        </div>
+        
+        <a href="https://docs.google.com/spreadsheets/d/1dDg4AOqK5s2oBkzCMO5-atXtM1o11yKpl64qCXT9e4Q/edit" 
+           target="_blank" class="sheet-link">
+            📊 OPEN YOUR GOOGLE SHEET NOW
+        </a>
+        
+        <div class="instructions">
+            <h3 style="color: #007bff; margin-bottom: 15px;">📋 3-Step Solution (Takes 2 minutes):</h3>
+            
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <div class="step-title">Download the CSV Data</div>
+                    <div class="step-description">Click the button below to download a CSV file with your real estate test data</div>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <div class="step-title">Open Your Google Sheet</div>
+                    <div class="step-description">Click the blue link above to open your Google Sheet in a new tab</div>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <div class="step-title">Import the Data</div>
+                    <div class="step-description">In Google Sheets: File → Import → Upload → Select your CSV → Import data</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn-primary" onclick="downloadCSV('comprehensive')">
+                📥 Download Complete Dataset<br>
+                <small style="opacity: 0.9;">15 Properties with Full Details</small>
+            </button>
+            <button class="btn-secondary" onclick="downloadCSV('sample')">
+                📊 Download Sample Data<br>
+                <small style="opacity: 0.9;">5 Properties for Quick Test</small>
+            </button>
+        </div>
+        
+        <div id="success-message" class="success-message" style="display: none;">
+            ✅ CSV Downloaded! Now open your Google Sheet and import the file.
+        </div>
+        
+        <div class="data-preview" id="dataPreview">
+            Click a button above to see the data that will be generated...
+        </div>
+        
+        <div style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; border-radius: 10px; margin-top: 20px;">
+            <h4 style="color: #856404; margin-bottom: 10px;">💡 Pro Tips:</h4>
+            <ul style="color: #856404; padding-left: 20px;">
+                <li>The CSV file contains realistic real estate data with properties, addresses, pricing, etc.</li>
+                <li>Each property has unique details like bedrooms, bathrooms, square footage, and amenities</li>
+                <li>Data includes timestamps, contact info, and property status</li>
+                <li>Perfect for testing your real estate application!</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function generateTestData(count) {
+            const propertyTypes = ['Apartment', 'House', 'Condo', 'Townhouse', 'Studio', 'Villa', 'Duplex'];
+            const cities = ['Mumbai', 'Delhi', 'Bangalore', 'Hyderabad', 'Chennai', 'Pune', 'Kolkata', 'Ahmedabad', 'Jaipur', 'Lucknow'];
+            const states = ['Maharashtra', 'Delhi', 'Karnataka', 'Telangana', 'Tamil Nadu', 'West Bengal', 'Gujarat', 'Rajasthan', 'Uttar Pradesh'];
+            const amenities = ['Swimming Pool', 'Gym', 'Parking', '24/7 Security', 'Garden', 'Elevator', 'Club House', 'Power Backup', 'Wi-Fi', 'CCTV'];
+            const localities = ['Sector 1', 'Block A', 'Phase 2', 'Extension', 'New Town', 'Old City', 'Central', 'East Wing', 'West End', 'South Side'];
+            
+            const headers = [
+                'Timestamp', 'Property ID', 'Property Name', 'Address', 'City', 'State', 'Zip Code',
+                'Property Type', 'Total Floors', 'Floor Number', 'Total Units', 'Unit Number', 
+                'Bedrooms', 'Bathrooms', 'Square Feet', 'Rent/Price (₹)', 'Security Deposit (₹)',
+                'Amenities', 'Parking Available', 'Pet Policy', 'Furnishing Status', 'Available Date', 
+                'Contact Name', 'Contact Email', 'Contact Phone', 'Description', 'Status', 'Created By'
+            ];
+            
+            const data = [headers];
+            
+            for (let i = 1; i <= count; i++) {
+                const propertyType = propertyTypes[Math.floor(Math.random() * propertyTypes.length)];
+                const city = cities[Math.floor(Math.random() * cities.length)];
+                const state = states[Math.floor(Math.random() * states.length)];
+                const locality = localities[Math.floor(Math.random() * localities.length)];
+                const bedrooms = Math.floor(Math.random() * 4) + 1;
+                const bathrooms = Math.floor(Math.random() * 3) + 1;
+                const sqft = (bedrooms * 350) + Math.floor(Math.random() * 1000) + 500;
+                const pricePerSqft = Math.random() * 3000 + 2000;
+                const rent = Math.floor(sqft * pricePerSqft);
+                const deposit = Math.floor(rent * (Math.random() * 2 + 1));
+                const floors = Math.floor(Math.random() * 20) + 1;
+                const floorNumber = Math.floor(Math.random() * floors) + 1;
+                const units = Math.floor(Math.random() * 50) + 5;
+                
+                const selectedAmenities = amenities
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, Math.floor(Math.random() * 6) + 3)
+                    .join(', ');
+                
+                const availableDate = new Date(Date.now() + Math.random() * 120 * 24 * 60 * 60 * 1000);
+                const furnishingOptions = ['Fully Furnished', 'Semi Furnished', 'Unfurnished'];
+                const petPolicies = ['Pet Friendly', 'No Pets', 'Cats Only', 'Small Pets Only'];
+                
+                const record = [
+                    new Date().toISOString(),
+                    `PROP${String(i).padStart(4, '0')}`,
+                    `${propertyType} in ${locality}`,
+                    `${100 + i}, ${locality}, Near ${city} ${propertyType === 'Apartment' ? 'Metro' : 'Market'}`,
+                    city,
+                    state,
+                    `${Math.floor(Math.random() * 90000) + 10000}`,
+                    propertyType,
+                    floors,
+                    floorNumber,
+                    units,
+                    `${String.fromCharCode(65 + Math.floor(Math.random() * 10))}-${String(i).padStart(3, '0')}`,
+                    bedrooms,
+                    bathrooms,
+                    sqft,
+                    rent.toLocaleString('en-IN'),
+                    deposit.toLocaleString('en-IN'),
+                    selectedAmenities,
+                    Math.random() > 0.2 ? 'Available' : 'Limited',
+                    petPolicies[Math.floor(Math.random() * petPolicies.length)],
+                    furnishingOptions[Math.floor(Math.random() * furnishingOptions.length)],
+                    availableDate.toISOString().split('T')[0],
+                    `Agent ${String.fromCharCode(65 + Math.floor(Math.random() * 26))}${Math.floor(Math.random() * 99) + 1}`,
+                    `agent${i}@realestate.com`,
+                    `+91 ${Math.floor(Math.random() * 9000000000) + 1000000000}`,
+                    `Beautiful ${bedrooms}BHK ${propertyType.toLowerCase()} in ${city} with modern amenities and excellent connectivity.`,
+                    Math.random() > 0.1 ? 'Available' : 'Under Review',
+                    'Real Estate Test System'
+                ];
+                
+                data.push(record);
+            }
+            
+            return data;
+        }
+        
+        function arrayToCSV(data) {
+            return data.map(row => 
+                row.map(cell => {
+                    const cellStr = String(cell);
+                    // Escape quotes and wrap in quotes if contains comma, quote, or newline
+                    if (cellStr.includes(',') || cellStr.includes('"') || cellStr.includes('\\n')) {
+                        return '"' + cellStr.replace(/"/g, '""') + '"';
+                    }
+                    return cellStr;
+                }).join(',')
+            ).join('\\n');
+        }
+        
+        function downloadCSV(type) {
+            const count = type === 'comprehensive' ? 15 : 5;
+            const data = generateTestData(count);
+            const csv = arrayToCSV(data);
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-').split('T')[0];
+            const filename = `real-estate-${type}-data-${timestamp}.csv`;
+            
+            // Create and download file
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // Show success message
+            document.getElementById('success-message').style.display = 'block';
+            
+            // Show data preview
+            const preview = document.getElementById('dataPreview');
+            preview.innerHTML = `<strong>📊 Generated ${count} properties:</strong><br><br>` + 
+                               data.slice(0, 4).map(row => row.slice(0, 8).join(' | ')).join('<br>') +
+                               '<br>...<br><em>Complete data downloaded as CSV file!</em>';
+            
+            // Auto-scroll to success message
+            document.getElementById('success-message').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🏠 Real Estate Data Generator Ready!');
+        });
+    </script>
+</body>
+</html>

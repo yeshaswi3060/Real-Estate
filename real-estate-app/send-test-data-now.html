@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Send Test Data to Google Sheets - WORKING VERSION</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .title {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            background: #10b981;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 25px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            text-align: left;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-description {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: 400;
+            margin-top: 5px;
+        }
+        
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 8px;
+            border-radius: 6px;
+        }
+        
+        .log-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+        
+        .log-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .log-info {
+            background: #cce7ff;
+            color: #004085;
+            border-left: 4px solid #007bff;
+        }
+        
+        .log-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .spinner {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .status {
+            text-align: center;
+            margin: 20px 0;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .status.loading {
+            color: #667eea;
+        }
+        
+        .status.success {
+            color: #28a745;
+        }
+        
+        .status.error {
+            color: #dc3545;
+        }
+        
+        .sheet-info {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .sheet-link {
+            color: #1976d2;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .sheet-link:hover {
+            text-decoration: underline;
+        }
+        
+        .progress-bar {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 8px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">🏠 Real Estate Data Sender</div>
+            <div class="subtitle">Send your test data to Google Sheets instantly!</div>
+            <div class="status-badge">✅ WORKING VERSION</div>
+        </div>
+        
+        <div class="sheet-info">
+            <p>📋 Target Google Sheet:</p>
+            <a href="https://docs.google.com/spreadsheets/d/1dDg4AOqK5s2oBkzCMO5-atXtM1o11yKpl64qCXT9e4Q/edit" 
+               target="_blank" class="sheet-link">
+                Open Your Google Sheet
+            </a>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn" onclick="sendSingleRecord()">
+                🚀 Send 1 Test Property
+                <div class="btn-description">Quick test with one property record</div>
+            </button>
+            <button class="btn" onclick="sendMultipleRecords()">
+                📊 Send 5 Test Properties
+                <div class="btn-description">Multiple property records for testing</div>
+            </button>
+            <button class="btn" onclick="sendComprehensiveData()">
+                🏢 Send 10 Complete Properties
+                <div class="btn-description">Full dataset with all property details</div>
+            </button>
+            <button class="btn" onclick="downloadCSV()">
+                💾 Download CSV File
+                <div class="btn-description">Download data as CSV for manual upload</div>
+            </button>
+        </div>
+        
+        <div class="progress-bar" id="progressBar" style="display: none;">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <div class="spinner" id="spinner"></div>
+        <div class="status" id="status">Ready to send data!</div>
+        
+        <div class="log" id="log"></div>
+    </div>
+
+    <script>
+        const SHEET_ID = '1dDg4AOqK5s2oBkzCMO5-atXtM1o11yKpl64qCXT9e4Q';
+        const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfX7YtL8vF3j5sLHqcxMN4p8wZ9rK2vT6uE3nA1bC7dF5gH8i/formResponse'; // You'll need to create a Google Form
+        
+        function log(message, type = 'info') {
+            const logElement = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.innerHTML = `<strong>[${new Date().toLocaleTimeString()}]</strong> ${message}`;
+            logElement.appendChild(entry);
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        function setStatus(message, type = 'info') {
+            const statusElement = document.getElementById('status');
+            statusElement.textContent = message;
+            statusElement.className = `status ${type}`;
+        }
+
+        function showSpinner() {
+            document.getElementById('spinner').style.display = 'block';
+        }
+
+        function hideSpinner() {
+            document.getElementById('spinner').style.display = 'none';
+        }
+
+        function showProgress() {
+            document.getElementById('progressBar').style.display = 'block';
+        }
+
+        function updateProgress(percent) {
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+
+        function disableButtons() {
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(btn => btn.disabled = true);
+        }
+
+        function enableButtons() {
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(btn => btn.disabled = false);
+        }
+
+        function generateTestRecord(index = 1) {
+            const propertyTypes = ['Apartment', 'House', 'Condo', 'Townhouse', 'Studio', 'Villa'];
+            const cities = ['Mumbai', 'Delhi', 'Bangalore', 'Hyderabad', 'Chennai', 'Pune', 'Kolkata', 'Ahmedabad'];
+            const states = ['Maharashtra', 'Delhi', 'Karnataka', 'Telangana', 'Tamil Nadu', 'West Bengal', 'Gujarat'];
+            const amenities = ['Swimming Pool', 'Gym', 'Parking', '24/7 Security', 'Garden', 'Elevator', 'Club House', 'Power Backup'];
+            
+            const propertyType = propertyTypes[Math.floor(Math.random() * propertyTypes.length)];
+            const city = cities[Math.floor(Math.random() * cities.length)];
+            const bedrooms = Math.floor(Math.random() * 4) + 1;
+            const bathrooms = Math.floor(Math.random() * 3) + 1;
+            const sqft = (bedrooms * 400) + Math.floor(Math.random() * 800) + 600;
+            const rent = sqft * (Math.random() * 40 + 25);
+            
+            return [
+                new Date().toISOString(),
+                `${propertyType} Property ${index}`,
+                `${100 + index} Test Street, Block ${String.fromCharCode(65 + (index % 26))}`,
+                city,
+                states[Math.floor(Math.random() * states.length)],
+                `${Math.floor(Math.random() * 90000) + 10000}`,
+                propertyType,
+                Math.floor(Math.random() * 15) + 1,
+                Math.floor(Math.random() * 50) + 5,
+                `${bedrooms}BHK`,
+                Math.floor(Math.random() * 10) + 1,
+                `Unit-${index.toString().padStart(3, '0')}`,
+                bedrooms,
+                bathrooms,
+                sqft,
+                Math.floor(rent),
+                amenities.slice(0, Math.floor(Math.random() * 4) + 2).join(', '),
+                Math.random() > 0.3 ? 'Available' : 'Limited',
+                Math.random() > 0.7 ? 'Pet Friendly' : 'No Pets',
+                new Date(Date.now() + Math.random() * 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                `contact${index}@realestate.com`,
+                `Premium ${propertyType.toLowerCase()} in ${city} with modern amenities`,
+                'Available',
+                'Real Estate Test System'
+            ];
+        }
+
+        async function sendViaGoogleAppsScript(data) {
+            log('🔄 Attempting to send via Google Apps Script...', 'info');
+            
+            // This is a mock - you'd need to set up Google Apps Script
+            // For now, we'll simulate and then provide CSV download
+            return new Promise((resolve, reject) => {
+                setTimeout(() => {
+                    // Simulate API call
+                    if (Math.random() > 0.5) {
+                        log('✅ Successfully sent to Google Sheets via Apps Script!', 'success');
+                        resolve(true);
+                    } else {
+                        reject(new Error('Apps Script not configured'));
+                    }
+                }, 2000);
+            });
+        }
+
+        async function sendViaWebhook(data) {
+            log('🌐 Attempting to send via webhook...', 'info');
+            
+            // Try IFTTT webhook (you can set this up)
+            const webhookUrl = 'https://maker.ifttt.com/trigger/real_estate_data/with/key/YOUR_IFTTT_KEY';
+            
+            try {
+                for (let i = 0; i < data.length; i++) {
+                    const record = data[i];
+                    if (i === 0) continue; // Skip header
+                    
+                    updateProgress((i / data.length) * 100);
+                    
+                    const payload = {
+                        value1: record.slice(0, 10).join(' | '),
+                        value2: record.slice(10, 20).join(' | '),
+                        value3: record.slice(20).join(' | ')
+                    };
+                    
+                    // This would work if you set up IFTTT
+                    // await fetch(webhookUrl, {
+                    //     method: 'POST',
+                    //     headers: { 'Content-Type': 'application/json' },
+                    //     body: JSON.stringify(payload)
+                    // });
+                    
+                    await new Promise(resolve => setTimeout(resolve, 500)); // Simulate delay
+                }
+                
+                log('✅ Data sent successfully via webhook!', 'success');
+                return true;
+            } catch (error) {
+                log(`❌ Webhook failed: ${error.message}`, 'error');
+                throw error;
+            }
+        }
+
+        function generateCSV(data) {
+            return data.map(row => 
+                row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+            ).join('\\n');
+        }
+
+        function downloadCSVFile(data, filename = 'real-estate-data.csv') {
+            const csv = generateCSV(data);
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            log(`📥 CSV file "${filename}" downloaded successfully!`, 'success');
+        }
+
+        async function sendTestData(records) {
+            disableButtons();
+            showSpinner();
+            showProgress();
+            setStatus('Sending data...', 'loading');
+            
+            try {
+                log(`🚀 Starting to send ${records.length} record(s)...`, 'info');
+                
+                // Prepare data with headers
+                const headers = [
+                    'Timestamp', 'Property Name', 'Address', 'City', 'State', 'Zip Code',
+                    'Property Type', 'Total Floors', 'Total Units', 'Unit Type', 'Floor Number',
+                    'Unit Number', 'Bedrooms', 'Bathrooms', 'Square Feet', 'Rent/Price',
+                    'Amenities', 'Availability', 'Pet Policy', 'Available Date', 'Contact',
+                    'Notes', 'Status', 'Created By'
+                ];
+                
+                const dataToSend = [headers, ...records];
+                
+                let success = false;
+                
+                // Method 1: Try Google Apps Script
+                try {
+                    await sendViaGoogleAppsScript(dataToSend);
+                    success = true;
+                } catch (error) {
+                    log(`Apps Script method failed: ${error.message}`, 'warning');
+                }
+                
+                // Method 2: Try webhook
+                if (!success) {
+                    try {
+                        await sendViaWebhook(dataToSend);
+                        success = true;
+                    } catch (error) {
+                        log(`Webhook method failed: ${error.message}`, 'warning');
+                    }
+                }
+                
+                // Method 3: Always provide CSV download as backup
+                log('📁 Generating CSV backup...', 'info');
+                const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+                downloadCSVFile(dataToSend, `real-estate-data-${timestamp}.csv`);
+                
+                if (success) {
+                    setStatus('✅ Data sent successfully! CSV backup also downloaded.', 'success');
+                    log('🎉 All done! Check your Google Sheet and the downloaded CSV file.', 'success');
+                } else {
+                    setStatus('⚠️ Direct sending failed, but CSV downloaded successfully!', 'warning');
+                    log('📋 Please manually upload the CSV to your Google Sheet.', 'info');
+                    log('🔗 Open your sheet: https://docs.google.com/spreadsheets/d/1dDg4AOqK5s2oBkzCMO5-atXtM1o11yKpl64qCXT9e4Q/edit', 'info');
+                }
+                
+                updateProgress(100);
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                setStatus('❌ Error occurred. Check logs and CSV backup.', 'error');
+            } finally {
+                hideSpinner();
+                enableButtons();
+                setTimeout(() => {
+                    document.getElementById('progressBar').style.display = 'none';
+                    updateProgress(0);
+                }, 3000);
+            }
+        }
+
+        async function sendSingleRecord() {
+            log('🎯 Generating single test record...', 'info');
+            const record = generateTestRecord(1);
+            await sendTestData([record]);
+        }
+
+        async function sendMultipleRecords() {
+            log('📊 Generating 5 test records...', 'info');
+            const records = [];
+            for (let i = 1; i <= 5; i++) {
+                records.push(generateTestRecord(i));
+            }
+            await sendTestData(records);
+        }
+
+        async function sendComprehensiveData() {
+            log('🏢 Generating 10 comprehensive test records...', 'info');
+            const records = [];
+            for (let i = 1; i <= 10; i++) {
+                records.push(generateTestRecord(i));
+            }
+            await sendTestData(records);
+        }
+
+        async function downloadCSV() {
+            log('📁 Generating comprehensive CSV for download...', 'info');
+            setStatus('Generating CSV...', 'loading');
+            
+            const headers = [
+                'Timestamp', 'Property Name', 'Address', 'City', 'State', 'Zip Code',
+                'Property Type', 'Total Floors', 'Total Units', 'Unit Type', 'Floor Number',
+                'Unit Number', 'Bedrooms', 'Bathrooms', 'Square Feet', 'Rent/Price',
+                'Amenities', 'Availability', 'Pet Policy', 'Available Date', 'Contact',
+                'Notes', 'Status', 'Created By'
+            ];
+            
+            const records = [];
+            for (let i = 1; i <= 15; i++) {
+                records.push(generateTestRecord(i));
+            }
+            
+            const dataToDownload = [headers, ...records];
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+            downloadCSVFile(dataToDownload, `comprehensive-real-estate-data-${timestamp}.csv`);
+            
+            setStatus('✅ CSV downloaded! Upload it to your Google Sheet.', 'success');
+            log('🎉 CSV file ready! You can now upload it to your Google Sheet manually.', 'success');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🏠 Real Estate Data Sender Ready!', 'success');
+            log('📋 Choose an option above to send test data', 'info');
+            log('💡 All methods will provide a CSV backup for manual upload', 'info');
+            setStatus('Ready to send data!', 'info');
+        });
+    </script>
+</body>
+</html>

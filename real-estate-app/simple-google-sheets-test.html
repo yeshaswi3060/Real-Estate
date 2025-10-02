@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Google Sheets Test - Send Data Now!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 5px;
+            border-radius: 5px;
+        }
+        
+        .log-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .log-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .log-info {
+            background: #cce7ff;
+            color: #004085;
+            border: 1px solid #b3d7ff;
+        }
+        
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .status {
+            text-align: center;
+            margin: 20px 0;
+            font-weight: 600;
+        }
+        
+        .status.loading {
+            color: #667eea;
+        }
+        
+        .status.success {
+            color: #28a745;
+        }
+        
+        .status.error {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">🏠 Google Sheets Data Sender</div>
+            <div class="subtitle">Send test data to your Google Sheet instantly!</div>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn" onclick="sendSingleRecord()">
+                📊 Send Single Test Record
+            </button>
+            <button class="btn" onclick="sendMultipleRecords()">
+                📋 Send 5 Test Records
+            </button>
+            <button class="btn" onclick="sendComprehensiveData()">
+                🏢 Send Comprehensive Test Data (10 Records)
+            </button>
+        </div>
+        
+        <div class="spinner" id="spinner"></div>
+        <div class="status" id="status"></div>
+        
+        <div class="log" id="log"></div>
+    </div>
+
+    <script>
+        const SHEET_ID = '1dDg4AOqK5s2oBkzCMO5-atXtM1o11yKpl64qCXT9e4Q';
+        
+        // Service account credentials removed for security
+        const SERVICE_ACCOUNT = null; // Configure securely via server-side or Apps Script
+
+        function log(message, type = 'info') {
+            const logElement = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logElement.appendChild(entry);
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        function setStatus(message, type = 'info') {
+            const statusElement = document.getElementById('status');
+            statusElement.textContent = message;
+            statusElement.className = `status ${type}`;
+        }
+
+        function showSpinner() {
+            document.getElementById('spinner').style.display = 'block';
+        }
+
+        function hideSpinner() {
+            document.getElementById('spinner').style.display = 'none';
+        }
+
+        function disableButtons() {
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(btn => btn.disabled = true);
+        }
+
+        function enableButtons() {
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(btn => btn.disabled = false);
+        }
+
+        async function getAccessToken() {
+            log('🔐 Getting access token...');
+            
+            const header = btoa(JSON.stringify({ "alg": "RS256", "typ": "JWT" }));
+            const now = Math.floor(Date.now() / 1000);
+            const payload = btoa(JSON.stringify({
+                "iss": SERVICE_ACCOUNT.client_email,
+                "scope": "https://www.googleapis.com/auth/spreadsheets",
+                "aud": "https://oauth2.googleapis.com/token",
+                "exp": now + 3600,
+                "iat": now
+            }));
+
+            // For browser compatibility, we'll use a simpler approach
+            // In a real implementation, you'd need to properly sign the JWT
+            // For now, let's try using Apps Script as a proxy
+            
+            log('⚠️ JWT signing not available in browser, trying alternative approach...');
+            throw new Error('JWT signing requires server-side implementation');
+        }
+
+        async function sendViaAppsScript(data) {
+            log('📡 Sending data via Apps Script...');
+            
+            // Apps Script Web App URL (you'll need to create this)
+            const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec';
+            
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Required for Apps Script
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'addData',
+                        data: data,
+                        sheetId: SHEET_ID
+                    })
+                });
+                
+                log('✅ Data sent successfully via Apps Script!', 'success');
+                return true;
+            } catch (error) {
+                log(`❌ Apps Script error: ${error.message}`, 'error');
+                throw error;
+            }
+        }
+
+        async function sendDirectToSheets(data) {
+            log('📊 Attempting direct Google Sheets API call...');
+            
+            // This is a simplified approach - in reality, you'd need proper OAuth2
+            const API_KEY = 'YOUR_API_KEY_HERE'; // You need to replace this
+            
+            if (API_KEY === 'YOUR_API_KEY_HERE') {
+                throw new Error('API key not configured');
+            }
+            
+            const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/Sheet1!A:Z:append?valueInputOption=RAW&key=${API_KEY}`;
+            
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    values: data
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error(`API error: ${response.status} ${response.statusText}`);
+            }
+            
+            log('✅ Data sent successfully via direct API!', 'success');
+            return await response.json();
+        }
+
+        async function sendTestData(records) {
+            disableButtons();
+            showSpinner();
+            setStatus('Sending data...', 'loading');
+            
+            try {
+                log(`🚀 Starting to send ${records.length} record(s)...`);
+                
+                // Prepare data with headers
+                const headers = [
+                    'Timestamp', 'Property Name', 'Address', 'City', 'State', 'Zip Code',
+                    'Property Type', 'Total Floors', 'Total Units', 'Unit Type', 'Floor Number',
+                    'Unit Number', 'Bedrooms', 'Bathrooms', 'Square Feet', 'Rent/Price',
+                    'Amenities', 'Parking', 'Pet Friendly', 'Available Date', 'Contact',
+                    'Notes', 'Status', 'Created By'
+                ];
+                
+                const dataToSend = [headers, ...records];
+                
+                // Try multiple approaches
+                let success = false;
+                
+                // Method 1: Try direct API (will likely fail without proper setup)
+                try {
+                    await sendDirectToSheets(dataToSend);
+                    success = true;
+                } catch (error) {
+                    log(`Direct API failed: ${error.message}`, 'error');
+                }
+                
+                // Method 2: Try Apps Script (will fail without script setup)
+                if (!success) {
+                    try {
+                        await sendViaAppsScript(dataToSend);
+                        success = true;
+                    } catch (error) {
+                        log(`Apps Script failed: ${error.message}`, 'error');
+                    }
+                }
+                
+                // Method 3: Manual CSV download as fallback
+                if (!success) {
+                    log('🔄 All API methods failed, generating CSV download...', 'info');
+                    downloadCSV(dataToSend);
+                    setStatus('CSV downloaded! Please upload manually to Google Sheets.', 'success');
+                } else {
+                    setStatus('Data sent successfully!', 'success');
+                }
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                setStatus('Error occurred. Check logs.', 'error');
+            } finally {
+                hideSpinner();
+                enableButtons();
+            }
+        }
+
+        function downloadCSV(data) {
+            const csv = data.map(row => 
+                row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+            ).join('\\n');
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `real-estate-test-data-${Date.now()}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            log('📥 CSV file downloaded successfully!', 'success');
+        }
+
+        function generateTestRecord(index = 1) {
+            const propertyTypes = ['Apartment', 'House', 'Condo', 'Townhouse', 'Studio'];
+            const cities = ['Mumbai', 'Delhi', 'Bangalore', 'Hyderabad', 'Chennai', 'Pune', 'Kolkata'];
+            const states = ['Maharashtra', 'Delhi', 'Karnataka', 'Telangana', 'Tamil Nadu', 'West Bengal'];
+            const amenities = ['Swimming Pool', 'Gym', 'Parking', 'Security', 'Garden', 'Elevator'];
+            
+            const propertyType = propertyTypes[Math.floor(Math.random() * propertyTypes.length)];
+            const city = cities[Math.floor(Math.random() * cities.length)];
+            const bedrooms = Math.floor(Math.random() * 4) + 1;
+            const bathrooms = Math.floor(Math.random() * 3) + 1;
+            const sqft = (bedrooms * 500) + Math.floor(Math.random() * 500);
+            const rent = sqft * (Math.random() * 50 + 30);
+            
+            return [
+                new Date().toISOString(),
+                `Test Property ${index}`,
+                `${index}23 Test Street`,
+                city,
+                states[Math.floor(Math.random() * states.length)],
+                `${Math.floor(Math.random() * 90000) + 10000}`,
+                propertyType,
+                Math.floor(Math.random() * 10) + 1,
+                Math.floor(Math.random() * 20) + 1,
+                `${bedrooms}BHK`,
+                Math.floor(Math.random() * 5) + 1,
+                `Unit-${index}`,
+                bedrooms,
+                bathrooms,
+                sqft,
+                Math.floor(rent),
+                amenities.slice(0, Math.floor(Math.random() * 4) + 1).join(', '),
+                Math.random() > 0.5 ? 'Yes' : 'No',
+                Math.random() > 0.7 ? 'Yes' : 'No',
+                new Date(Date.now() + Math.random() * 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                `test${index}@example.com`,
+                `Test property ${index} for demonstration`,
+                'Available',
+                'Test System'
+            ];
+        }
+
+        async function sendSingleRecord() {
+            log('🎯 Generating single test record...');
+            const record = generateTestRecord(1);
+            await sendTestData([record]);
+        }
+
+        async function sendMultipleRecords() {
+            log('📊 Generating 5 test records...');
+            const records = [];
+            for (let i = 1; i <= 5; i++) {
+                records.push(generateTestRecord(i));
+            }
+            await sendTestData(records);
+        }
+
+        async function sendComprehensiveData() {
+            log('🏢 Generating 10 comprehensive test records...');
+            const records = [];
+            for (let i = 1; i <= 10; i++) {
+                records.push(generateTestRecord(i));
+            }
+            await sendTestData(records);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🏠 Google Sheets Test Data Sender Ready!', 'success');
+            log('📋 Click any button above to start testing', 'info');
+            log('⚠️ Note: Due to browser security, this will likely download a CSV file for manual upload', 'info');
+            setStatus('Ready to send test data!', 'info');
+        });
+    </script>
+</body>
+</html>

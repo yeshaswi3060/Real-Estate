@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Real Estate App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            background: #f5f5f5;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .loading { background: #fff3cd; color: #856404; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Real Estate App Testing</h1>
+    
+    <div id="test-results"></div>
+    
+    <script type="module">
+        const results = document.getElementById('test-results');
+        
+        function addResult(title, message, type = 'test-section') {
+            const div = document.createElement('div');
+            div.className = `test-section ${type}`;
+            div.innerHTML = `<h3>${title}</h3><p>${message}</p>`;
+            results.appendChild(div);
+        }
+        
+        // Test 1: Check if the app loads
+        addResult('Test 1: App Loading', 'Checking if React app loads...', 'loading');
+        
+        try {
+            // Try to load the main app
+            fetch('http://localhost:5176/')
+                .then(response => {
+                    if (response.ok) {
+                        addResult('Test 1: App Loading', '✅ App server is running and responding', 'success');
+                    } else {
+                        addResult('Test 1: App Loading', `❌ App server returned error: ${response.status}`, 'error');
+                    }
+                })
+                .catch(error => {
+                    addResult('Test 1: App Loading', `❌ Cannot connect to app: ${error.message}`, 'error');
+                });
+                
+        } catch (error) {
+            addResult('Test 1: App Loading', `❌ Error loading app: ${error.message}`, 'error');
+        }
+        
+        // Test 2: Check imports
+        addResult('Test 2: Module Imports', 'Testing module imports...', 'loading');
+        
+        try {
+            // This will fail if there are import issues
+            import('./src/components/Login.jsx')
+                .then(() => {
+                    addResult('Test 2: Module Imports', '✅ Login component imports successfully', 'success');
+                })
+                .catch(error => {
+                    addResult('Test 2: Module Imports', `❌ Import error: ${error.message}`, 'error');
+                });
+        } catch (error) {
+            addResult('Test 2: Module Imports', `❌ Module import failed: ${error.message}`, 'error');
+        }
+        
+        // Test 3: Check Google APIs
+        addResult('Test 3: Google APIs', 'Testing Google API accessibility...', 'loading');
+        
+        try {
+            fetch('https://www.googleapis.com/drive/v3/about?key=test', { method: 'GET' })
+                .then(response => {
+                    if (response.status === 401 || response.status === 403) {
+                        addResult('Test 3: Google APIs', '✅ Google Drive API is accessible (auth needed)', 'success');
+                    } else {
+                        addResult('Test 3: Google APIs', `ℹ️ Google API response: ${response.status}`, 'test-section');
+                    }
+                })
+                .catch(error => {
+                    addResult('Test 3: Google APIs', `❌ Cannot reach Google APIs: ${error.message}`, 'error');
+                });
+        } catch (error) {
+            addResult('Test 3: Google APIs', `❌ Google API test failed: ${error.message}`, 'error');
+        }
+        
+        // Instructions
+        setTimeout(() => {
+            addResult('📋 Instructions', `
+                <strong>How to test the Real Estate App:</strong><br>
+                1. Make sure the dev server is running: <code>npm run dev</code><br>
+                2. Open <a href="http://localhost:5176/" target="_blank">http://localhost:5176/</a><br>
+                3. Login with: <code>testing@gmail.com</code> / <code>testing</code><br>
+                4. If you see a white screen, check the browser console for errors<br>
+                5. Complete the form to test Google Drive integration
+            `, 'test-section');
+        }, 2000);
+    </script>
+</body>
+</html>
+

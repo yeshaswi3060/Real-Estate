@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Estate Test Data - Google Sheets Import</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2d3748;
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .section h2 {
+            color: #495057;
+            margin-top: 0;
+        }
+        
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+        
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .csv-data {
+            background: #f1f3f4;
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .project-card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .project-title {
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 5px;
+        }
+        
+        .project-details {
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status.ready { background: #d4edda; color: #155724; }
+        .status.warning { background: #fff3cd; color: #856404; }
+        .status.error { background: #f8d7da; color: #721c24; }
+        
+        .instructions {
+            background: #e8f5e8;
+            border: 1px solid #4caf50;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .instructions h3 {
+            margin-top: 0;
+            color: #2e7d32;
+        }
+        
+        .step {
+            margin: 10px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .step::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4caf50;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏠 Real Estate Test Data for Google Sheets</h1>
+        
+        <div class="section">
+            <h2>📊 Quick Import Options</h2>
+            <p>Choose your preferred method to add test data to your Google Sheet:</p>
+            
+            <button class="button" onclick="openGoogleSheet()">
+                📄 Open Google Sheet
+            </button>
+            
+            <button class="button" onclick="downloadCSV()">
+                📥 Download CSV File
+            </button>
+            
+            <button class="button" onclick="copyCSVData()">
+                📋 Copy CSV Data
+            </button>
+            
+            <button class="button" onclick="showInstructions()">
+                📖 Show Manual Instructions
+            </button>
+        </div>
+        
+        <div class="section">
+            <h2>🎯 Test Projects Overview</h2>
+            <p>The test data includes 5 comprehensive real estate projects:</p>
+            
+            <div class="project-card">
+                <div class="project-title">🌅 Sunrise Heights - Mumbai</div>
+                <div class="project-details">
+                    Complex residential • 15 floors • Different floor configurations • 2BHK units
+                    <span class="status ready">Complete Data</span>
+                </div>
+            </div>
+            
+            <div class="project-card">
+                <div class="project-title">🌿 Green Valley Apartments - Delhi</div>
+                <div class="project-details">
+                    Uniform residential • 20 floors • Same floor layout • 3BHK units
+                    <span class="status ready">Complete Data</span>
+                </div>
+            </div>
+            
+            <div class="project-card">
+                <div class="project-title">🌊 Ocean View Towers - Chennai</div>
+                <div class="project-details">
+                    Luxury high-rise • 25 floors • Complex configurations • 4BHK units
+                    <span class="status ready">Complete Data</span>
+                </div>
+            </div>
+            
+            <div class="project-card">
+                <div class="project-title">💼 Tech Park Plaza - Bangalore</div>
+                <div class="project-details">
+                    Commercial building • 30 floors • Office spaces • Large units
+                    <span class="status ready">Complete Data</span>
+                </div>
+            </div>
+            
+            <div class="project-card">
+                <div class="project-title">👑 Royal Residency - Hyderabad</div>
+                <div class="project-details">
+                    Small residential • 12 floors • Varied configurations • 1BHK units
+                    <span class="status ready">Complete Data</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section" id="csv-section" style="display: none;">
+            <h2>📄 CSV Data (Ready to Copy)</h2>
+            <p>Copy this data and paste it into your Google Sheet:</p>
+            <div class="csv-data" id="csv-content">
+                <!-- CSV data will be inserted here -->
+            </div>
+        </div>
+        
+        <div class="instructions" id="manual-instructions" style="display: none;">
+            <h3>📖 Manual Import Instructions</h3>
+            <div class="step">Open your Google Sheet: <a href="https://docs.google.com/spreadsheets/d/1dDg4AOqK5s2oBkzCMO5-atXtM1o11yKpl64qCXT9e4Q/edit" target="_blank">Click here</a></div>
+            <div class="step">Click "File" → "Import" → "Upload" tab</div>
+            <div class="step">Upload the downloaded CSV file or paste the copied data</div>
+            <div class="step">Choose "Replace spreadsheet" or "Insert new sheet(s)"</div>
+            <div class="step">Select "Comma" as separator and click "Import data"</div>
+            <div class="step">Your test data will be imported with proper formatting</div>
+        </div>
+        
+        <div class="section">
+            <h2>⚠️ Before You Start</h2>
+            <p><strong>Important:</strong> Make sure you have:</p>
+            <ul>
+                <li>✅ Configured your Google Sheets API key</li>
+                <li>✅ Made your Google Sheet publicly accessible</li>
+                <li>✅ Enabled Google Sheets API in Google Cloud Console</li>
+                <li>✅ Read the setup guide: <code>GOOGLE_API_SETUP_GUIDE.md</code></li>
+            </ul>
+            
+            <p><span class="status warning">Note:</span> This test data demonstrates all features of your real estate management system including floor configurations, flat groupings, and numbering systems.</p>
+        </div>
+    </div>
+
+    <script>
+        const csvData = `Submission Timestamp,Status,Data Version,Project Name,Usage Type,City,Sector/Locality,Latitude,Longitude,Full Address,Pin Code,Total Blocks/Towers,Tower Number,Unit Number,Property Type,Area (Sq. Feet),Total Floors,Flat Template Uploaded,Tower Floor Plan Uploaded,Particular Flat Plan Uploaded,All Floors Same,Default Flats Per Floor,Different Floors Count,Different Floors List,Active Floors,Total Flat Groups,Total Configured Flats,Floor Numbering Complete,Numbered Floors,Floor Configurations (JSON),Flat Groups (JSON),Floor Numbering (JSON)
+"2024-10-02 10:30:00",Complete,3.0,"Sunrise Heights","Residential","Mumbai","Andheri West",19.1334,72.8267,"Plot No. 123, Andheri West, Mumbai, Maharashtra",400053,3,A,101,2BHK,1200,15,Yes,Yes,Yes,No,4,3,"2,7,12",12,8,48,Yes,15,"{\\"1\\":{\\"isActive\\":true,\\"flatsCount\\":4,\\"rotation\\":0,\\"isMirrored\\":false},\\"2\\":{\\"isActive\\":true,\\"flatsCount\\":6,\\"rotation\\":90,\\"isMirrored\\":true}}","{\\"1\\":[{\\"name\\":\\"Group A\\",\\"flats\\":[0,1],\\"rotation\\":0,\\"isMirrored\\":false}]}","{\\"1\\":[\\"A101\\",\\"A102\\",\\"A103\\",\\"A104\\"],\\"2\\":[\\"A201\\",\\"A202\\",\\"A203\\",\\"A204\\",\\"A205\\",\\"A206\\"]}"
+"2024-10-02 11:15:00",Complete,3.0,"Green Valley Apartments","Residential","Delhi","Sector 18",28.4595,77.0266,"Sector 18, Noida, Uttar Pradesh",201301,2,B,205,3BHK,1800,20,Yes,Yes,No,Yes,6,0,"None",20,12,120,Yes,20,"{\\"1\\":{\\"isActive\\":true,\\"flatsCount\\":6,\\"rotation\\":0,\\"isMirrored\\":false}}","{\\"1\\":[{\\"name\\":\\"East Wing\\",\\"flats\\":[0,1,2],\\"rotation\\":0,\\"isMirrored\\":false},{\\"name\\":\\"West Wing\\",\\"flats\\":[3,4,5],\\"rotation\\":180,\\"isMirrored\\":true}]}","{\\"1\\":[\\"B101\\",\\"B102\\",\\"B103\\",\\"B104\\",\\"B105\\",\\"B106\\"]}"
+"2024-10-02 12:00:00",Complete,3.0,"Ocean View Towers","Residential","Chennai","OMR",12.9716,80.2431,"Old Mahabalipuram Road, Chennai, Tamil Nadu",600096,1,C,301,4BHK,2500,25,Yes,Yes,Yes,No,8,5,"3,8,15,20,25",22,15,176,Yes,25,"{\\"3\\":{\\"isActive\\":true,\\"flatsCount\\":4,\\"rotation\\":0,\\"isMirrored\\":false},\\"8\\":{\\"isActive\\":true,\\"flatsCount\\":6,\\"rotation\\":45,\\"isMirrored\\":true}}","{\\"3\\":[{\\"name\\":\\"Premium\\",\\"flats\\":[0,1],\\"rotation\\":0,\\"isMirrored\\":false}],\\"8\\":[{\\"name\\":\\"Deluxe\\",\\"flats\\":[0,1,2,3],\\"rotation\\":45,\\"isMirrored\\":true}]}","{\\"3\\":[\\"C301\\",\\"C302\\",\\"C303\\",\\"C304\\"],\\"8\\":[\\"C801\\",\\"C802\\",\\"C803\\",\\"C804\\",\\"C805\\",\\"C806\\"]}"
+"2024-10-02 14:30:00",Complete,3.0,"Tech Park Plaza","Commercial","Bangalore","Electronic City",12.8456,77.6603,"Electronic City Phase 1, Bangalore, Karnataka",560100,4,D,401,Office,5000,30,Yes,No,Yes,Yes,10,0,"None",30,20,300,Yes,30,"{\\"1\\":{\\"isActive\\":true,\\"flatsCount\\":10,\\"rotation\\":0,\\"isMirrored\\":false}}","{\\"1\\":[{\\"name\\":\\"North Block\\",\\"flats\\":[0,1,2,3,4],\\"rotation\\":0,\\"isMirrored\\":false},{\\"name\\":\\"South Block\\",\\"flats\\":[5,6,7,8,9],\\"rotation\\":180,\\"isMirrored\\":false}]}","{\\"1\\":[\\"D101\\",\\"D102\\",\\"D103\\",\\"D104\\",\\"D105\\",\\"D106\\",\\"D107\\",\\"D108\\",\\"D109\\",\\"D110\\"]}"
+"2024-10-02 15:45:00",Complete,3.0,"Royal Residency","Residential","Hyderabad","Gachibowli",17.4399,78.3908,"Gachibowli, Hyderabad, Telangana",500032,2,E,501,1BHK,800,12,No,Yes,No,No,3,4,"1,5,9,12",10,6,30,Yes,12,"{\\"1\\":{\\"isActive\\":true,\\"flatsCount\\":2,\\"rotation\\":0,\\"isMirrored\\":false},\\"5\\":{\\"isActive\\":true,\\"flatsCount\\":4,\\"rotation\\":90,\\"isMirrored\\":true}}","{\\"1\\":[{\\"name\\":\\"Compact\\",\\"flats\\":[0,1],\\"rotation\\":0,\\"isMirrored\\":false}],\\"5\\":[{\\"name\\":\\"Standard\\",\\"flats\\":[0,1,2,3],\\"rotation\\":90,\\"isMirrored\\":true}]}","{\\"1\\":[\\"E101\\",\\"E102\\"],\\"5\\":[\\"E501\\",\\"E502\\",\\"E503\\",\\"E504\\"]}"`;
+
+        function openGoogleSheet() {
+            window.open('https://docs.google.com/spreadsheets/d/1dDg4AOqK5s2oBkzCMO5-atXtM1o11yKpl64qCXT9e4Q/edit', '_blank');
+        }
+
+        function downloadCSV() {
+            const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'real-estate-test-data.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('📥 CSV file downloaded! You can now import it into your Google Sheet.');
+        }
+
+        function copyCSVData() {
+            navigator.clipboard.writeText(csvData).then(() => {
+                alert('📋 CSV data copied to clipboard! You can now paste it into your Google Sheet.');
+                showCSVData();
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                showCSVData();
+                alert('❌ Failed to copy automatically. Please copy the data manually from the text area below.');
+            });
+        }
+
+        function showCSVData() {
+            const csvSection = document.getElementById('csv-section');
+            const csvContent = document.getElementById('csv-content');
+            csvContent.textContent = csvData;
+            csvSection.style.display = 'block';
+            csvContent.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showInstructions() {
+            const instructions = document.getElementById('manual-instructions');
+            instructions.style.display = instructions.style.display === 'none' ? 'block' : 'none';
+            if (instructions.style.display === 'block') {
+                instructions.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    </script>
+</body>
+</html>

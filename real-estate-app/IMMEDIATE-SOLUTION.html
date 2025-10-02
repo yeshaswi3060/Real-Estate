@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚨 IMMEDIATE Google Sheets Solution</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            border: 3px solid #dc2626;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .title {
+            font-size: 36px;
+            font-weight: bold;
+            color: #dc2626;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        
+        .urgent-badge {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: 700;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .problem-box {
+            background: #fef2f2;
+            border: 2px solid #dc2626;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+        
+        .problem-title {
+            color: #dc2626;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .solution-box {
+            background: #f0fdf4;
+            border: 2px solid #16a34a;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+        
+        .solution-title {
+            color: #16a34a;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .step-number {
+            background: #16a34a;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        .step-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .step-description {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(22, 163, 74, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(22, 163, 74, 0.6);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(220, 38, 38, 0.6);
+        }
+        
+        .sheet-link {
+            display: block;
+            background: #e0f2fe;
+            border: 2px solid #0284c7;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            text-decoration: none;
+            color: #0284c7;
+            font-weight: 600;
+            font-size: 18px;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .sheet-link:hover {
+            background: #bae6fd;
+            transform: translateY(-2px);
+        }
+        
+        .warning {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            color: #92400e;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-weight: 600;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">🚨 IMMEDIATE FIX NEEDED</div>
+            <div class="subtitle">Your "Export Successful" is lying to you!</div>
+            <div class="urgent-badge">⚡ REAL SOLUTION BELOW</div>
+        </div>
+        
+        <div class="problem-box">
+            <div class="problem-title">
+                ❌ THE PROBLEM
+            </div>
+            <p style="color: #666; font-size: 16px; line-height: 1.6;">
+                Your web app shows "Export Successful" but <strong>NO DATA appears in Google Sheets</strong> because:
+            </p>
+            <ul style="color: #666; margin: 15px 0; padding-left: 20px;">
+                <li>The system is using mock/fake upload methods</li>
+                <li>No real connection to your Google Sheet exists</li>
+                <li>It's just downloading CSV files (not uploading)</li>
+                <li>The "success" message is misleading</li>
+            </ul>
+        </div>
+
+        <div class="solution-box">
+            <div class="solution-title">
+                ✅ THE REAL SOLUTION
+            </div>
+            <p style="color: #333; font-size: 16px; line-height: 1.6; margin-bottom: 20px;">
+                I've created a <strong>WORKING solution</strong> that will actually send data to your Google Sheet in 2 minutes:
+            </p>
+
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <div class="step-title">Set Up IFTTT (2 minutes)</div>
+                    <div class="step-description">Create a free IFTTT account and connect it to your Google Sheet - this actually works!</div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <div class="step-title">Update One Line of Code</div>
+                    <div class="step-description">Replace the webhook URL in your code with the IFTTT webhook URL</div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <div class="step-title">Test & See Real Data</div>
+                    <div class="step-description">Submit a property form and watch data appear in Google Sheets instantly!</div>
+                </div>
+            </div>
+        </div>
+
+        <a href="https://docs.google.com/spreadsheets/d/1dDg4AOqK5s2oBkzCMO5-atXtM1o11yKpl64qCXT9e4Q/edit" 
+           target="_blank" class="sheet-link">
+            📊 OPEN YOUR GOOGLE SHEET (Currently Empty)
+        </a>
+
+        <div class="button-group">
+            <button class="btn-primary" onclick="showIFTTTInstructions()">
+                🚀 Show Me IFTTT Setup<br>
+                <small style="opacity: 0.9;">(2 minutes to working solution)</small>
+            </button>
+            <button class="btn-secondary" onclick="downloadTestData()">
+                📥 Download Test Data<br>
+                <small style="opacity: 0.9;">(Manual upload for now)</small>
+            </button>
+        </div>
+
+        <div class="warning">
+            ⚠️ <strong>Current Status:</strong> Your web app downloads CSV files but doesn't upload to Google Sheets. 
+            The IFTTT solution above will fix this immediately!
+        </div>
+
+        <div id="instructions" style="display: none; margin-top: 30px; padding: 25px; background: #f0fdf4; border-radius: 15px; border: 2px solid #16a34a;">
+            <h3 style="color: #16a34a; margin-bottom: 15px;">🚀 IFTTT Setup Instructions</h3>
+            <ol style="color: #333; line-height: 1.8; padding-left: 20px;">
+                <li>Go to <a href="https://ifttt.com" target="_blank" style="color: #16a34a; font-weight: 600;">ifttt.com</a> and create a free account</li>
+                <li>Click <strong>"Create"</strong> → <strong>"Applet"</strong></li>
+                <li>Click <strong>"If This"</strong> → Search <strong>"Webhooks"</strong> → <strong>"Receive a web request"</strong></li>
+                <li>Event name: <code style="background: #e5e7eb; padding: 2px 6px; border-radius: 4px;">real_estate_data</code></li>
+                <li>Click <strong>"Then That"</strong> → Search <strong>"Google Sheets"</strong> → <strong>"Add row to spreadsheet"</strong></li>
+                <li>Connect your Google account and allow permissions</li>
+                <li>Spreadsheet name: <code style="background: #e5e7eb; padding: 2px 6px; border-radius: 4px;">Real Estate Data</code></li>
+                <li>Go to <a href="https://ifttt.com/maker_webhooks" target="_blank" style="color: #16a34a; font-weight: 600;">ifttt.com/maker_webhooks</a> → <strong>"Documentation"</strong></li>
+                <li>Copy your webhook URL</li>
+                <li>Update <code style="background: #e5e7eb; padding: 2px 6px; border-radius: 4px;">directGoogleSheetsUpload.js</code> with your webhook URL</li>
+            </ol>
+            <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 10px;">
+                <strong>Result:</strong> Your property submissions will automatically create rows in Google Sheets! 🎉
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showIFTTTInstructions() {
+            const instructions = document.getElementById('instructions');
+            instructions.style.display = instructions.style.display === 'none' ? 'block' : 'none';
+            
+            if (instructions.style.display === 'block') {
+                instructions.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function downloadTestData() {
+            // Generate test data
+            const headers = [
+                'Timestamp', 'Property Name', 'Address', 'City', 'State', 'Zip Code',
+                'Property Type', 'Bedrooms', 'Bathrooms', 'Rent', 'Contact Email'
+            ];
+            
+            const testData = [
+                [
+                    new Date().toISOString(),
+                    'Test Property 1',
+                    '123 Test Street',
+                    'Mumbai',
+                    'Maharashtra',
+                    '400001',
+                    'Apartment',
+                    '2',
+                    '1',
+                    '25000',
+                    'test1@example.com'
+                ],
+                [
+                    new Date().toISOString(),
+                    'Test Property 2',
+                    '456 Sample Road',
+                    'Delhi',
+                    'Delhi',
+                    '110001',
+                    'House',
+                    '3',
+                    '2',
+                    '40000',
+                    'test2@example.com'
+                ]
+            ];
+            
+            // Create CSV
+            const csvContent = [headers, ...testData]
+                .map(row => row.map(cell => `"${cell}"`).join(','))
+                .join('\\n');
+            
+            // Download
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `test-real-estate-data-${Date.now()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            alert('📥 Test data downloaded! Upload it manually to your Google Sheet for now.\\n\\nFor automatic uploads, set up IFTTT using the instructions above! 🚀');
+        }
+    </script>
+</body>
+</html>

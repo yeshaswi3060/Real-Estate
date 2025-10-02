@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "google-spreadsheet": "^5.0.2",
+    "googleapis": "^161.0.0"
+  }
+}

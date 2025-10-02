@@ -1,0 +1,6 @@
+# Node
+node_modules/
+
+# Local environment/keys
+real-estate-app/real-estate-473912-*.json
+real-estate-app/public/real-estate-473912-*.json
