@@ -37,7 +37,7 @@ class GoogleSheetsManager {
     this.credentials = {
       type: "service_account",
       project_id: "real-estate-473912",
-      private_key_id: "a9faf957b20b5509ed814ab4875a7f734c254656",
+      private_key_id: process.env.REACT_APP_GOOGLE_PRIVATE_KEY_ID,
       client_email: "real-estate-sheets-service@real-estate-473912.iam.gserviceaccount.com",
       client_id: "116095973894812158289"
     };
@@ -94,10 +94,10 @@ class GoogleSheetsManager {
   async exportToGoogleSheets(propertyData) {
     try {
       console.log(`🚀 Exporting data using ${this.currentService} service...`);
-      
+
       // Load credentials first
       await this.loadCredentials();
-      
+
       // Get the current service
       const service = this.getCurrentService();
       if (!service) {
@@ -117,7 +117,7 @@ class GoogleSheetsManager {
 
       // Export using the selected service
       const result = await service.exportToGoogleSheets(enhancedData);
-      
+
       // Enhance the result with service info
       return {
         ...result,
@@ -128,17 +128,17 @@ class GoogleSheetsManager {
 
     } catch (error) {
       console.error(`❌ Export failed with ${this.currentService}:`, error);
-      
+
       // Try fallback service if current one fails
       if (this.currentService !== 'apps-script') {
         console.log('🔄 Trying fallback service: apps-script');
         const originalService = this.currentService;
         this.setService('apps-script');
-        
+
         try {
           const fallbackResult = await this.services['apps-script'].exportToGoogleSheets(propertyData);
           this.setService(originalService); // Restore original service
-          
+
           return {
             ...fallbackResult,
             serviceUsed: 'apps-script',
@@ -165,7 +165,7 @@ class GoogleSheetsManager {
   // Get service status and recommendations
   async getServiceStatus() {
     await this.loadCredentials();
-    
+
     const status = {
       credentialsLoaded: !!this.credentials,
       currentService: this.currentService,

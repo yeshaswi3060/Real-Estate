@@ -19,8 +19,8 @@ const loadCredentials = async () => {
     return {
       type: "service_account",
       project_id: "real-estate-473912",
-      private_key_id: "a9faf957b20b5509ed814ab4875a7f734c254656",
-      private_key: "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCls8UVnNicyhdb\nF0lEzjirLLfEyqrG51pPY37iSBD6I59+H+kFHVUXtaR1S9uu2mlrZjNrnwSVcQ3C\n7CsVEJPdPdnBQtsMSmcwtvahaDniiFiHJcq7Q33upgGIv/Ek4EZrC5D8L2tAynU6\nk0XlwXSePu8vvAHdvD8WEtHp64Hw/prKljY1Kh/cIHjl7FGBsEZaWgNkC3W4PUZS\n44DCQVMcyk69ejvKk/xTOVz0qOV5NeUj0OLXvLjycpGRJaSBNuQNEgVlEanPisFr\ncPEwz+xW5JM7v3YOz1egEcoZNrZCXQkd4kF5aYbiKVasBg+M5m/Ed4jrbL+AHk3p\n8G30xedZAgMBAAECggEAS1NNZGXIkn3L4DzVsdGNMUNCxtLaj1DcXPp905+vGAbZ\nmhwncYvEAuMvv6KcWwAurAPpnCLNkqGx/8ocS5cdoJVdR918djncbui9dOJMbg5N\nMCKd5kLoHHSafe/DT2AkosS/Q+TKfMmMQPRx8d/fg5BYavqsXoAUrZQgmJXWnBZm\nQ//J49DhL++TDd3Bp8BIeQDlhcP2Z6lzm/BaA/XPvhCWx5GkFtdQnQJQeObJgZVV\niPliqmlLjCna6OqmHEDCeWiexUsioNGuxRMWuMxzNZ5CZANPBET156INXdv7G1jp\npxQTNh/PT+CKJKlK4HHSM87UxfEEE8Cc5nSDbK2lgQKBgQDP54de1v07EQj/0mDU\n5XxPwegjVVHYaqg9GEhsVRl6isah9+19ysIODQmcH1tBUZyMrRSTniFliLZrsXgX\nYlybCMlPfF+/PK54iKQ8MCQQA3zxLy3nT0cQeojh2cVzS539GxTnlKuMoQ/595XC\n38mj/KyoNARxs4Tf7zgTg0DiQwKBgQDMCPPGSd9O7QtZM5KAr/wBGibR+gVD1j68\nMKw25gIBXt3TD3H4OIEGTBLD5ibZbXPAJKpWERU5p/hOaJEZko6ttP8VwUnoi8/G\n5y7omG3jdROPVNZpj8pST/MkMVamTb2hC+VSqBWls+bRhhOAAzUbv880ITjsJIzp\nqBQcA6icMwKBgQCi/z11kI5Goctxbcn2/9hfW4IZOYoKZ0xxYbleHbX1ChpC3/L1\nPWK4y2XuXfMYmdhnvka0mTRLu0xx0Fh71OUPs2rJA5S5hOSwoUhJ2+BaIbHyEXAm\nulPXyonIsAiKpQ0/Y90W1stMXPX+nypt9y/Kfo4K7YVSc1FIk+9d9PiIqwKBgQCn\n5JX0DMWchKJZ/H4JNsb/gS2Ai2PZtmpZIRQU+J+d0RpnmsYFozlInUCzwqclM1OU\nQJeJyvTURMumeZUsndSaS927YRoYKTQIUCPhccy65pP51a25n4C0yuUgWxkaL85i\nvw8tPPLTL34320QgioMhGmy+ULguWMU7X/tsMfaE0QKBgE5W4kenCEFKSDq0I8ZE\nzVRz8dIRGsoiILhI/n2jCNGJF9AfL9fNk6B6/jqzTrN0tuqlNuTgKBBOOW2tHrxv\nVD1psyuNRaVAxyNOBb9YVq62oYG/FPO3x/H+MFHNFv6f/J2qpDqP4LGcy/EVR7Mv\n2WBfNmfus2l3FD1gTg6OyQ9O\n-----END PRIVATE KEY-----\n",
+      private_key_id: process.env.REACT_APP_GOOGLE_PRIVATE_KEY_ID,
+      private_key: process.env.REACT_APP_GOOGLE_PRIVATE_KEY ? process.env.REACT_APP_GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n') : undefined,
       client_email: "real-estate-sheets-service@real-estate-473912.iam.gserviceaccount.com",
       client_id: "116095973894812158289",
       auth_uri: "https://accounts.google.com/o/oauth2/auth",
@@ -42,7 +42,7 @@ class MockGoogleSpreadsheet {
     this.title = 'Real Estate Data (Mock)';
     this.sheetsByIndex = [new MockSheet()];
   }
-  
+
   async loadInfo() {
     console.log('Mock: Connected to Google Sheet');
     return true;
@@ -55,21 +55,21 @@ class MockSheet {
     this.columnCount = 26;
     this.headerValues = [];
   }
-  
+
   async setHeaderRow(headers) {
     this.headerValues = headers;
     this.rowCount = 1;
     console.log('Mock: Headers set with', headers.length, 'columns');
     return true;
   }
-  
+
   async loadHeaderRow() {
     if (this.headerValues.length === 0) {
       throw new Error('No values in the header row');
     }
     return true;
   }
-  
+
   async addRow(data) {
     this.rowCount++;
     console.log('Mock: Added row', this.rowCount, 'with data:', Object.keys(data).length, 'fields');
@@ -86,7 +86,7 @@ class GoogleSheetsService {
   // Format the collected data into a professional structure with Drive links
   formatDataForSheets(propertyData, uploadedFiles = {}, folderStructure = null) {
     const timestamp = new Date().toLocaleString();
-    
+
     // Extract ALL basic property information
     const basicInfo = {
       'Project Name': propertyData.projectName || 'N/A',
@@ -133,7 +133,7 @@ class GoogleSheetsService {
       'Different Floors': propertyData.floorSimilarity.differentFloors?.join(', ') || 'None',
       'Default Flats Per Floor': propertyData.floorSimilarity.defaultFlatsPerFloor || 'N/A',
       'Similarity Groups Count': propertyData.floorSimilarity.similarityGroups?.length || 0,
-      'Floor Configurations Count': propertyData.floorSimilarity.floorConfigurations ? 
+      'Floor Configurations Count': propertyData.floorSimilarity.floorConfigurations ?
         Object.keys(propertyData.floorSimilarity.floorConfigurations).length : 0
     } : {};
 
@@ -144,9 +144,9 @@ class GoogleSheetsService {
         differentFloorData[`Floor ${floor} Flats Count`] = config.flatsCount || 0;
         differentFloorData[`Floor ${floor} Floor Plan Uploaded`] = config.floorPlan ? 'Yes' : 'No';
         differentFloorData[`Floor ${floor} Floor Plan Link`] = uploadedFiles.differentFloorPlans?.[floor]?.publicLink || 'Not uploaded';
-        differentFloorData[`Floor ${floor} Flat Plans Uploaded`] = config.flatPlans ? 
+        differentFloorData[`Floor ${floor} Flat Plans Uploaded`] = config.flatPlans ?
           `${config.flatPlans.filter(plan => plan).length}/${config.flatPlans.length}` : '0/0';
-        
+
         // Add individual flat plan links
         if (config.flatPlans && uploadedFiles.differentFloorPlans?.[floor]?.individualFlats) {
           const flatLinks = [];
@@ -169,15 +169,15 @@ class GoogleSheetsService {
           detailedFloorData[`Floor ${floor} Flats Count`] = config.flatsCount || 0;
           detailedFloorData[`Floor ${floor} Rotation`] = `${config.rotation || 0}°`;
           detailedFloorData[`Floor ${floor} Mirrored`] = config.isMirrored ? 'Yes' : 'No';
-          
+
           // Count active flats
           const activeFlats = config.flatConfigurations?.filter(flat => flat.isActive).length || 0;
           detailedFloorData[`Floor ${floor} Active Flats`] = activeFlats;
-          
+
           // Count groups on this floor
           const floorGroups = propertyData.floorSimilarity?.flatGroups?.[floor] || [];
           detailedFloorData[`Floor ${floor} Groups Count`] = floorGroups.length;
-          
+
           // List group names
           const groupNames = floorGroups.map(group => group.name).join(', ');
           detailedFloorData[`Floor ${floor} Group Names`] = groupNames || 'None';
@@ -249,7 +249,7 @@ class GoogleSheetsService {
       const floorNumbers = floorNumberings[floor];
       const floorFlatsCount = floorNumbers.length;
       const filledFlats = floorNumbers.filter(num => num.trim() !== '').length;
-      
+
       totalFlats += floorFlatsCount;
       configuredFlats += filledFlats;
 
@@ -282,41 +282,41 @@ class GoogleSheetsService {
   async exportToGoogleSheets(propertyData) {
     try {
       console.log('Starting Google Sheets export with Drive file uploads...');
-      
+
       // Step 1: Upload files to Google Drive
       let uploadedFiles = {};
       let folderStructure = null;
-      
+
       if (this.hasFiles(propertyData)) {
         console.log('Files detected, uploading to Google Drive...');
-        
+
         // Create folder structure
         const projectName = propertyData.propertyDetails?.projectName || `Project-${Date.now()}`;
         folderStructure = await this.driveService.createFolderStructure(projectName);
         console.log('Folder structure created');
-        
+
         // Upload all files
         uploadedFiles = await this.driveService.uploadProjectFiles(propertyData, folderStructure);
         console.log('Files uploaded to Drive');
       }
-      
+
       // Step 2: Initialize the Google Spreadsheet (Mock)
       const doc = new MockGoogleSpreadsheet(SHEET_ID);
-      
+
       // Load document info
       await doc.loadInfo();
       console.log('Connected to Google Sheet:', doc.title);
-      
+
       // Get the first sheet (or create one if needed)
       let sheet = doc.sheetsByIndex[0];
       if (!sheet) {
         sheet = await doc.addSheet({ title: 'Real Estate Data' });
       }
-      
+
       // Step 3: Format the data with Drive links
       const formattedData = this.formatDataForSheets(propertyData, uploadedFiles, folderStructure);
       console.log('Data formatted for export with Drive links');
-      
+
       // Step 4: Set headers if the sheet is empty
       if (sheet.rowCount === 0) {
         const headers = Object.keys(formattedData);
@@ -332,11 +332,11 @@ class GoogleSheetsService {
           console.log('New headers set');
         }
       }
-      
+
       // Step 5: Add the data row
       const newRow = await sheet.addRow(formattedData);
       console.log('Data row added successfully with Drive links');
-      
+
       return {
         success: true,
         message: 'Data exported successfully to Google Sheets with files uploaded to Drive!',
@@ -347,10 +347,10 @@ class GoogleSheetsService {
         folderStructure,
         driveFolder: folderStructure ? this.driveService.generateFolderLink(folderStructure.projectFolder.id) : null
       };
-      
+
     } catch (error) {
       console.error('Google Sheets export error:', error);
-      
+
       // Provide more specific error messages
       let errorMessage = 'Failed to export to Google Sheets';
       if (error.message.includes('PERMISSION_DENIED')) {
@@ -360,7 +360,7 @@ class GoogleSheetsService {
       } else if (error.message.includes('UNAUTHENTICATED')) {
         errorMessage = 'Authentication failed. Please check the service account credentials.';
       }
-      
+
       return {
         success: false,
         message: errorMessage,
@@ -376,10 +376,10 @@ class GoogleSheetsService {
       propertyData.uploads?.flatTemplate ||
       propertyData.uploads?.towerFloorPlan ||
       propertyData.uploads?.particularFlatPlan ||
-      (propertyData.floorSimilarity?.differentFloorConfigs && 
-       Object.values(propertyData.floorSimilarity.differentFloorConfigs).some(config => 
-         config.floorPlan || (config.flatPlans && config.flatPlans.some(plan => plan?.file))
-       ))
+      (propertyData.floorSimilarity?.differentFloorConfigs &&
+        Object.values(propertyData.floorSimilarity.differentFloorConfigs).some(config =>
+          config.floorPlan || (config.flatPlans && config.flatPlans.some(plan => plan?.file))
+        ))
     );
   }
 
@@ -414,7 +414,7 @@ class GoogleSheetsService {
 
     const csvHeaders = headers.join(',');
     const csvValues = values.map(escapeCSV).join(',');
-    
+
     return `${csvHeaders}\n${csvValues}`;
   }
 
@@ -423,7 +423,7 @@ class GoogleSheetsService {
     const csv = this.generateCSV(propertyData);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
-    
+
     if (link.download !== undefined) {
       const url = URL.createObjectURL(blob);
       link.setAttribute('href', url);

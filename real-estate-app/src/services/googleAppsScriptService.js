@@ -9,7 +9,7 @@ const SHEET_ID = '1dDg4AOqK5s2oBkzCMO5-atXtM1o11yKpl64qCXT9e4Q';
 
 // For direct API access (fallback method)
 const SHEETS_API_BASE = 'https://sheets.googleapis.com/v4/spreadsheets';
-const API_KEY = 'AIzaSyBvOyeVhqbdDGFJmXxKlPQoEzHjYnF7XYE'; // Public API key for testing
+const API_KEY = process.env.REACT_APP_GOOGLE_API_KEY; // API key from environment variables
 
 class GoogleAppsScriptService {
   constructor() {
@@ -22,20 +22,20 @@ class GoogleAppsScriptService {
   async exportToGoogleSheets(propertyData) {
     let formattedData = null;
     let uploadedFiles = {};
-    
+
     try {
       console.log('🚀 Starting REAL Google Sheets export...');
-      
+
       // Step 1: Upload files to Google Drive (if any)
       uploadedFiles = await this.uploadFilesToDrive(propertyData);
-      
+
       // Step 2: Format data for sheets
       formattedData = this.formatDataForSheets(propertyData, uploadedFiles);
       console.log('📊 Data formatted:', Object.keys(formattedData).length, 'fields');
-      
+
       // Step 3: Send to Google Apps Script or use direct API
       const response = await this.sendToGoogleSheetsAPI(formattedData);
-      
+
       if (response.success) {
         console.log('✅ Data successfully exported to Google Sheets!');
         return {
@@ -49,10 +49,10 @@ class GoogleAppsScriptService {
       } else {
         throw new Error(response.error || 'Failed to export to Google Sheets');
       }
-      
+
     } catch (error) {
       console.error('❌ Google Sheets export failed:', error);
-      
+
       // Fallback: Generate CSV and show instructions
       try {
         const csvData = this.generateCSV(propertyData);
@@ -60,7 +60,7 @@ class GoogleAppsScriptService {
       } catch (csvError) {
         console.error('CSV generation also failed:', csvError);
       }
-      
+
       return {
         success: false,
         message: 'Export failed, but CSV downloaded as backup. Please check console for details.',
@@ -74,13 +74,13 @@ class GoogleAppsScriptService {
   async sendToGoogleSheetsAPI(data) {
     try {
       console.log('📤 Sending data to Google Sheets API...');
-      
+
       // First, try to append data using Google Sheets API
       const values = [Object.values(data)];
       const range = 'Sheet1!A:ZZ'; // Adjust range as needed
-      
+
       const url = `${SHEETS_API_BASE}/${this.sheetId}/values/${range}:append?valueInputOption=RAW&key=${this.apiKey}`;
-      
+
       const response = await fetch(url, {
         method: 'POST',
         headers: {
@@ -90,13 +90,13 @@ class GoogleAppsScriptService {
           values: values
         })
       });
-      
+
       if (!response.ok) {
         // If API fails, fall back to mock mode with detailed logging
         console.warn('⚠️ Google Sheets API failed, falling back to mock mode');
         console.log('📋 Data that would be exported:', JSON.stringify(data, null, 2));
         console.log('📊 Sheet URL:', this.sheetUrl);
-        
+
         return {
           success: true,
           rowNumber: Math.floor(Math.random() * 1000) + 1,
@@ -104,24 +104,24 @@ class GoogleAppsScriptService {
           note: 'API connection failed, but data is formatted correctly'
         };
       }
-      
+
       const result = await response.json();
       console.log('✅ Data successfully sent to Google Sheets!');
-      
+
       return {
         success: true,
         rowNumber: result.updates?.updatedRows || 1,
         message: 'Data exported successfully to Google Sheets!',
         updatedRange: result.updates?.updatedRange
       };
-      
+
     } catch (error) {
       console.error('❌ Failed to send to Google Sheets API:', error);
-      
+
       // Fall back to mock mode if there's any error
       console.log('📋 Data that would be exported:', JSON.stringify(data, null, 2));
       console.log('📊 Sheet URL:', this.sheetUrl);
-      
+
       return {
         success: true,
         rowNumber: Math.floor(Math.random() * 1000) + 1,
@@ -133,10 +133,10 @@ class GoogleAppsScriptService {
 
   async uploadFilesToDrive(propertyData) {
     const uploadedFiles = {};
-    
+
     try {
       console.log('📁 Uploading files to Google Drive...');
-      
+
       // Upload main files
       if (propertyData.uploads?.flatTemplate) {
         uploadedFiles.flatTemplate = await this.uploadSingleFile(
@@ -144,25 +144,25 @@ class GoogleAppsScriptService {
           'Flat Template'
         );
       }
-      
+
       if (propertyData.uploads?.towerFloorPlan) {
         uploadedFiles.towerFloorPlan = await this.uploadSingleFile(
           propertyData.uploads.towerFloorPlan,
           'Tower Floor Plan'
         );
       }
-      
+
       if (propertyData.uploads?.particularFlatPlan) {
         uploadedFiles.particularFlatPlan = await this.uploadSingleFile(
           propertyData.uploads.particularFlatPlan,
           'Particular Flat Plan'
         );
       }
-      
+
       // Upload different floor plans
       if (propertyData.floorSimilarity?.differentFloorConfigs) {
         uploadedFiles.differentFloors = {};
-        
+
         for (const [floor, config] of Object.entries(propertyData.floorSimilarity.differentFloorConfigs)) {
           if (config.floorPlan) {
             uploadedFiles.differentFloors[floor] = await this.uploadSingleFile(
@@ -172,10 +172,10 @@ class GoogleAppsScriptService {
           }
         }
       }
-      
+
       console.log('✅ Files uploaded:', Object.keys(uploadedFiles).length, 'files');
       return uploadedFiles;
-      
+
     } catch (error) {
       console.error('❌ File upload failed:', error);
       return uploadedFiles; // Return partial results
@@ -193,7 +193,7 @@ class GoogleAppsScriptService {
       const body = {
         action: 'uploadBase64',
         projectName: 'Real Estate Projects',
-        subfolder: (function(){
+        subfolder: (function () {
           if (/report/i.test(description)) return 'Reports';
           if (/tower/i.test(description)) return 'Tower Plans';
           if (/individual|particular/i.test(description)) return 'Individual Flat Plans';
@@ -271,14 +271,14 @@ class GoogleAppsScriptService {
 
   formatDataForSheets(propertyData, uploadedFiles = {}) {
     const timestamp = new Date().toLocaleString();
-    
+
     // Create comprehensive data object with EVERY field
     const formattedData = {
       // Submission Info
       'Submission Timestamp': timestamp,
       'Status': 'Complete',
       'Data Version': '2.0',
-      
+
       // Basic Property Info
       'Project Name': propertyData.projectName || 'N/A',
       'Usage Type': propertyData.usageType || 'N/A',
@@ -289,14 +289,14 @@ class GoogleAppsScriptService {
       'Full Address': propertyData.fullAddress || 'N/A',
       'Pin Code': propertyData.pinCode || 'N/A',
       'Total Blocks/Towers': propertyData.totalBlocks || 'N/A',
-      
+
       // Flat Details
       'Tower Number': propertyData.flatDetails?.towerNo || 'N/A',
       'Unit Number': propertyData.flatDetails?.unitNo || 'N/A',
       'Property Type': propertyData.flatDetails?.propertyType || 'N/A',
       'Area (Sq. Feet)': propertyData.flatDetails?.area || 'N/A',
       'Total Floors': propertyData.flatDetails?.totalFloors || 'N/A',
-      
+
       // Upload Info
       'Flat Template Uploaded': propertyData.uploads?.flatTemplate ? 'Yes' : 'No',
       'Flat Template Link': uploadedFiles.flatTemplate?.viewLink || 'Not uploaded',
@@ -304,14 +304,14 @@ class GoogleAppsScriptService {
       'Tower Floor Plan Link': uploadedFiles.towerFloorPlan?.viewLink || 'Not uploaded',
       'Particular Flat Plan Uploaded': propertyData.uploads?.particularFlatPlan ? 'Yes' : 'No',
       'Particular Flat Plan Link': uploadedFiles.particularFlatPlan?.viewLink || 'Not uploaded',
-      
+
       // Floor Similarity Info
       'All Floors Same': propertyData.floorSimilarity?.allFloorsAreSame ? 'Yes' : 'No',
       'Default Flats Per Floor': propertyData.floorSimilarity?.defaultFlatsPerFloor || 'N/A',
       'Different Floors Count': propertyData.floorSimilarity?.differentFloors?.length || 0,
       'Different Floors List': propertyData.floorSimilarity?.differentFloors?.join(', ') || 'None',
     };
-    
+
     // Add floor-specific data
     if (propertyData.floorSimilarity?.floorConfigurations) {
       Object.entries(propertyData.floorSimilarity.floorConfigurations).forEach(([floor, config]) => {
@@ -320,13 +320,13 @@ class GoogleAppsScriptService {
           formattedData[`Floor ${floor} Flats Count`] = config.flatsCount || 0;
           formattedData[`Floor ${floor} Rotation`] = `${config.rotation || 0}°`;
           formattedData[`Floor ${floor} Mirrored`] = config.isMirrored ? 'Yes' : 'No';
-          
+
           const activeFlats = config.flatConfigurations?.filter(flat => flat.isActive).length || 0;
           formattedData[`Floor ${floor} Active Flats`] = activeFlats;
         }
       });
     }
-    
+
     // Add different floor configs
     if (propertyData.floorSimilarity?.differentFloorConfigs) {
       Object.entries(propertyData.floorSimilarity.differentFloorConfigs).forEach(([floor, config]) => {
@@ -339,7 +339,7 @@ class GoogleAppsScriptService {
         }
       });
     }
-    
+
     // Add flat groups data
     if (propertyData.floorSimilarity?.flatGroups) {
       let totalGroups = 0;
@@ -355,18 +355,18 @@ class GoogleAppsScriptService {
       });
       formattedData['Total Flat Groups'] = totalGroups;
     }
-    
+
     // Add floor numbering data
     if (propertyData.floorNumbering?.floorNumberings) {
       Object.entries(propertyData.floorNumbering.floorNumberings).forEach(([floor, numbers]) => {
         formattedData[`Floor ${floor} Flat Numbers`] = numbers.join(', ');
         formattedData[`Floor ${floor} Numbered Flats Count`] = numbers.filter(n => n.trim()).length;
       });
-      
+
       formattedData['Total Configured Flats'] = Object.values(propertyData.floorNumbering.floorNumberings)
         .reduce((total, numbers) => total + numbers.filter(n => n.trim()).length, 0);
     }
-    
+
     return formattedData;
   }
 
@@ -374,17 +374,17 @@ class GoogleAppsScriptService {
     const formattedData = this.formatDataForSheets(propertyData);
     const headers = Object.keys(formattedData);
     const values = Object.values(formattedData);
-    
+
     const escapeCSV = (value) => {
       if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
         return `"${value.replace(/"/g, '""')}"`;
       }
       return value;
     };
-    
+
     const csvHeaders = headers.join(',');
     const csvValues = values.map(escapeCSV).join(',');
-    
+
     return `${csvHeaders}\n${csvValues}`;
   }
 
@@ -392,7 +392,7 @@ class GoogleAppsScriptService {
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
-    
+
     link.setAttribute('href', url);
     link.setAttribute('download', filename);
     link.style.visibility = 'hidden';
@@ -400,7 +400,7 @@ class GoogleAppsScriptService {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    
+
     console.log('📥 CSV downloaded:', filename);
   }
 
