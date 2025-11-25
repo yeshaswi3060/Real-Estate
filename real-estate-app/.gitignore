@@ -13,7 +13,11 @@ dist-ssr
 *.local
 
 # Google Sheets Credentials - KEEP SECURE
-*.json
+# Google Sheets Credentials - KEEP SECURE
+# *.json - Removed to allow package.json
+service-account.json
+credentials.json
+*.key.json
 .env
 .env.local
 .env.production
