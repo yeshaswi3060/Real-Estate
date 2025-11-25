@@ -227,3 +227,7 @@ function initializeSpreadsheet() {
     return { success: false, error: error.message };
   }
 }
+
+
+
+

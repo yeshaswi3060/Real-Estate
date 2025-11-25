@@ -3,6 +3,7 @@ import './PropertyDetails.css';
 
 const PropertyDetails = ({ onNext, onBack, currentStep = 1, totalSteps = 5 }) => {
   const [formData, setFormData] = useState({
+    clientName: '',
     projectName: '',
     usageType: '',
     sectorLocality: '',
@@ -61,6 +62,21 @@ const PropertyDetails = ({ onNext, onBack, currentStep = 1, totalSteps = 5 }) =>
           <h2 className="form-title">Property Details</h2>
           
           <form onSubmit={handleSubmit} className="property-form">
+            <div className="form-row">
+              <div className="form-group full-width">
+                <label htmlFor="clientName">
+                  Your Name (for report) <span className="required">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="clientName"
+                  name="clientName"
+                  value={formData.clientName}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
+            </div>
             <div className="form-row">
               <div className="form-group full-width">
                 <label htmlFor="projectName">

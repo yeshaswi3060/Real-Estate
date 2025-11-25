@@ -76,3 +76,7 @@ After setup:
 3. Check your Google Sheet - data should appear!
 
 The system is **100% ready** - just needs the Google connection enabled!
+
+
+
+

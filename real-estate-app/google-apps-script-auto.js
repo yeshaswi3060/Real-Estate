@@ -14,17 +14,26 @@ const SHEET_NAME = 'Sheet1'; // Change this if your sheet has a different name
 function doPost(e) {
   try {
     console.log('📨 Received POST request');
-    
-    // Parse the incoming data
-    const data = JSON.parse(e.postData.contents);
-    console.log('📊 Data received:', data);
-    
-    // Handle different actions
+    if (!e || !e.postData || !e.postData.contents) throw new Error('Missing postData');
+    const contentType = (e.postData.type || '').toLowerCase();
+    let data;
+    if (contentType.indexOf('application/json') !== -1) {
+      data = JSON.parse(e.postData.contents);
+    } else {
+      // Fallback: try parse as JSON string in body
+      try { data = JSON.parse(e.postData.contents); } catch (_) { data = {}; }
+    }
+    console.log('📊 Data received:', data && data.action);
+
     switch (data.action) {
       case 'addRows':
         return addRowsToSheet(data.data);
       case 'testConnection':
         return testConnection();
+      case 'uploadBase64':
+        return handleUploadBase64(data);
+      case 'createFolder':
+        return handleCreateFolder(data);
       default:
         return createResponse(false, 'Unknown action: ' + data.action);
     }
@@ -165,6 +174,58 @@ function createResponse(success, message, data = null) {
   return ContentService
     .createTextOutput(JSON.stringify(response))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+// Helpers for Drive uploads and folder structure
+function ensureFolder_(name, parent) {
+  const folders = (parent || DriveApp).getFoldersByName(name);
+  if (folders.hasNext()) return folders.next();
+  return (parent || DriveApp).createFolder(name);
+}
+
+function ensureProjectStructure_(projectName) {
+  const root = ensureFolder_('Real Estate Projects', null);
+  const project = ensureFolder_(projectName || 'Unnamed Project', root);
+  const sub = {
+    'Flat Templates': ensureFolder_('Flat Templates', project),
+    'Tower Plans': ensureFolder_('Tower Plans', project),
+    'Individual Flat Plans': ensureFolder_('Individual Flat Plans', project),
+    'Floor Plans': ensureFolder_('Floor Plans', project),
+    'Reports': ensureFolder_('Reports', project)
+  };
+  return { root, project, sub };
+}
+
+function setPublic_(file) {
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (e) {
+    // Ignore permission errors if not allowed
+  }
+}
+
+function handleCreateFolder(data) {
+  const structure = ensureProjectStructure_(data.projectName);
+  return createResponse(true, 'Folders ready', {
+    projectId: structure.project.getId(),
+    projectUrl: structure.project.getUrl()
+  });
+}
+
+function handleUploadBase64(data) {
+  if (!data || !data.fileName || !data.data) return createResponse(false, 'Missing file payload');
+  const structure = ensureProjectStructure_(data.projectName);
+  const target = structure.sub[data.subfolder] || structure.project;
+  const blob = Utilities.newBlob(Utilities.base64Decode(data.data), data.mimeType || 'application/octet-stream', data.fileName);
+  const file = target.createFile(blob);
+  setPublic_(file);
+  return createResponse(true, 'File uploaded', {
+    id: file.getId(),
+    name: file.getName(),
+    viewLink: 'https://drive.google.com/file/d/' + file.getId() + '/view',
+    downloadLink: 'https://drive.google.com/uc?id=' + file.getId(),
+    folderUrl: target.getUrl()
+  });
 }
 
 // Test function you can run manually in the script editor

@@ -1,8 +1,8 @@
 // Google Apps Script Integration Service
 // This service handles real Google Sheets and Drive integration via Google Apps Script
 
-// Google Apps Script URL - Replace with your deployed script URL
-const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxYourScriptIdHere/exec';
+// Google Apps Script URL (via Vercel proxy) - user-provided deployment
+const GOOGLE_APPS_SCRIPT_URL = 'https://real-estate-app-zeta-roan.vercel.app/api/apps-script-proxy';
 
 // Google Sheets configuration
 const SHEET_ID = '1dDg4AOqK5s2oBkzCMO5-atXtM1o11yKpl64qCXT9e4Q';
@@ -185,26 +185,86 @@ class GoogleAppsScriptService {
   async uploadSingleFile(file, description) {
     try {
       console.log(`📤 Uploading ${description}: ${file.name}`);
-      
-      // For now, create a mock file entry
-      // In production, this would upload to Google Drive
-      const mockFileId = `file_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      const mockFile = {
-        id: mockFileId,
-        name: file.name,
-        size: file.size,
-        mimeType: file.type,
-        description: description,
-        viewLink: `https://drive.google.com/file/d/${mockFileId}/view`,
-        downloadLink: `https://drive.google.com/uc?id=${mockFileId}`,
-        uploadedAt: new Date().toISOString()
+      // Compress large images client-side to avoid proxy/server limits
+      const prepared = await this.maybeCompressImage(file);
+      const useFile = prepared || file;
+      // Send as JSON base64 body (Apps Script friendly)
+      const base64 = await this.toBase64(useFile);
+      const body = {
+        action: 'uploadBase64',
+        projectName: 'Real Estate Projects',
+        subfolder: (function(){
+          if (/report/i.test(description)) return 'Reports';
+          if (/tower/i.test(description)) return 'Tower Plans';
+          if (/individual|particular/i.test(description)) return 'Individual Flat Plans';
+          if (/flat\s*template|template/i.test(description)) return 'Flat Templates';
+          return 'Floor Plans';
+        })(),
+        fileName: useFile.name || file.name,
+        mimeType: useFile.type || file.type,
+        data: base64,
+        description,
       };
-      
-      console.log(`✅ ${description} uploaded:`, mockFile.viewLink);
-      return mockFile;
-      
+      const res = await fetch(GOOGLE_APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
+      const json = await res.json();
+      // Expect: { success: true, id, name, viewLink, downloadLink }
+      if (!json || !json.success) throw new Error(json?.error || 'Upload failed');
+      const out = {
+        id: json.id,
+        name: json.name || (useFile.name || file.name),
+        size: useFile.size || file.size,
+        mimeType: useFile.type || file.type,
+        description,
+        viewLink: json.viewLink,
+        downloadLink: json.downloadLink || json.viewLink,
+        uploadedAt: new Date().toISOString(),
+      };
+      console.log(`✅ ${description} uploaded:`, out.viewLink);
+      return out;
     } catch (error) {
       console.error(`❌ Failed to upload ${description}:`, error);
+      return null;
+    }
+  }
+
+  async toBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || '');
+        const comma = res.indexOf(',');
+        resolve(comma >= 0 ? res.slice(comma + 1) : res);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async maybeCompressImage(file) {
+    try {
+      if (!file || !file.type || !file.type.startsWith('image/')) return null;
+      // If already small (<1.5MB), skip
+      if (file.size && file.size < 1.5 * 1024 * 1024) return null;
+      const bitmap = await createImageBitmap(file);
+      const maxDim = 1600;
+      let { width, height } = bitmap;
+      const scale = Math.min(1, maxDim / Math.max(width, height));
+      const targetW = Math.max(1, Math.round(width * scale));
+      const targetH = Math.max(1, Math.round(height * scale));
+      const canvas = new OffscreenCanvas(targetW, targetH);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+      const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.72 });
+      // Create a File from blob to preserve name/type
+      const name = (file.name || 'image')
+        .replace(/\.(jpg|jpeg|png|webp)$/i, '') + '-compressed.jpg';
+      return new File([blob], name, { type: 'image/jpeg' });
+    } catch {
       return null;
     }
   }

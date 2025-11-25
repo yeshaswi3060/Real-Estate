@@ -9,13 +9,15 @@ const FlatDetails = lazy(() => import('./components/FlatDetails'))
 const Uploads = lazy(() => import('./components/Uploads'))
 const FloorSimilarity = lazy(() => import('./components/FloorSimilarity'))
 const FloorNumbering = lazy(() => import('./components/FloorNumbering'))
+const TowerConfiguration = lazy(() => import('./components/TowerConfiguration'))
 const ImageAnalysisPage = lazy(() => import('./pages/ImageAnalysisPage'))
+const SummaryPage = lazy(() => import('./pages/SummaryPage'))
 const DataExport = lazy(() => import('./components/DataExport'))
 const DataVerification = lazy(() => import('./components/DataVerification'))
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [currentPage, setCurrentPage] = useState('login') // 'login', 'dashboard', 'property-details', 'flat-details', 'uploads', 'floor-similarity', 'floor-numbering', 'image-analysis', 'data-export', 'data-verification'
+  const [currentPage, setCurrentPage] = useState('login') // 'login', 'dashboard', 'property-details', 'flat-details', 'uploads', 'floor-similarity', 'floor-numbering', 'tower-configuration', 'image-analysis', 'data-export', 'data-verification'
   const [propertyData, setPropertyData] = useState({})
 
   const handleLogin = (success) => {
@@ -75,16 +77,33 @@ function App() {
 
   const handleNextFromFloorNumbering = (data) => {
     setPropertyData(data)
-    setCurrentPage('image-analysis')
+    setCurrentPage('tower-configuration')
   }
 
   const handleBackToFloorNumbering = () => {
     setCurrentPage('floor-numbering')
   }
 
+  const handleNextFromTowerConfiguration = (data) => {
+    setPropertyData(data)
+    setCurrentPage('image-analysis')
+  }
+
+  const handleBackToTowerConfiguration = () => {
+    setCurrentPage('tower-configuration')
+  }
+
   const handleNextFromImageAnalysis = (data) => {
     setPropertyData(data)
+    setCurrentPage('summary')
+  }
+  const handleNextFromSummary = (data) => {
+    setPropertyData(data)
     setCurrentPage('data-export')
+  }
+
+  const handleBackToSummary = () => {
+    setCurrentPage('image-analysis')
   }
 
   const handleBackToImageAnalysis = () => {
@@ -148,7 +167,7 @@ function App() {
             onBack={handleBackToUploads}
             propertyData={propertyData}
             currentStep={4}
-            totalSteps={7}
+            totalSteps={8}
           />
         )
       case 'floor-numbering':
@@ -158,14 +177,32 @@ function App() {
             onBack={handleBackToFloorSimilarity}
             propertyData={propertyData}
             currentStep={5}
-            totalSteps={7}
+            totalSteps={8}
+          />
+        )
+      case 'tower-configuration':
+        return (
+          <TowerConfiguration 
+            onNext={handleNextFromTowerConfiguration}
+            onBack={handleBackToFloorNumbering}
+            propertyData={propertyData}
+            currentStep={6}
+            totalSteps={8}
           />
         )
       case 'image-analysis':
         return (
           <ImageAnalysisPage 
             onNext={handleNextFromImageAnalysis}
-            onBack={handleBackToFloorNumbering}
+            onBack={handleBackToTowerConfiguration}
+            propertyData={propertyData}
+          />
+        )
+      case 'summary':
+        return (
+          <SummaryPage
+            onNext={handleNextFromSummary}
+            onBack={handleBackToSummary}
             propertyData={propertyData}
           />
         )
@@ -175,8 +212,8 @@ function App() {
             onBack={handleBackToImageAnalysis}
             onGoToVerification={handleGoToVerification}
             propertyData={propertyData}
-            currentStep={7}
-            totalSteps={7}
+            currentStep={8}
+            totalSteps={8}
           />
         )
       case 'data-verification':

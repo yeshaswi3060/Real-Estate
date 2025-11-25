@@ -7,7 +7,8 @@ const FlatDetails = ({ onNext, onBack, propertyData, currentStep = 2, totalSteps
     unitNo: '',
     propertyType: '',
     area: '',
-    totalFloors: ''
+    totalFloors: '',
+    defaultFlatsPerFloor: 4
   });
 
   const handleInputChange = (e) => {
@@ -119,7 +120,7 @@ const FlatDetails = ({ onNext, onBack, propertyData, currentStep = 2, totalSteps
             </div>
 
             <div className="form-row">
-              <div className="form-group full-width">
+              <div className="form-group">
                 <label htmlFor="totalFloors">Total Floors</label>
                 <input
                   type="number"
@@ -130,6 +131,21 @@ const FlatDetails = ({ onNext, onBack, propertyData, currentStep = 2, totalSteps
                   min="1"
                   required
                 />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="defaultFlatsPerFloor">Default Flats per Floor</label>
+                <input
+                  type="number"
+                  id="defaultFlatsPerFloor"
+                  name="defaultFlatsPerFloor"
+                  value={formData.defaultFlatsPerFloor}
+                  onChange={handleInputChange}
+                  min="1"
+                  max="20"
+                  required
+                />
+                <small className="input-help">This will be used as the default count for all floors</small>
               </div>
             </div>
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { dominantDirectionForRect as resolveDominantDirection } from '../utils/direction';
 import { loadGuidanceFromOutputCsv, loadGuidanceFromLocal } from '../utils/guidanceLoader';
 import type { GuidanceMap } from '../types/guidance';
 
@@ -867,18 +868,8 @@ export const ImagePage: React.FC = () => {
                           const reportWin = window.open('', '_blank');
                           if (!reportWin) return;
                           const title = 'Vastu Shikhar Sphere';
-                          const labels = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
                           const centerX = wallCentroid ? wallCentroid.x : (baseImg?.width ? Math.round(baseImg.width/2) : 0);
                           const centerY = wallCentroid ? wallCentroid.y : (baseImg?.height ? Math.round(baseImg.height/2) : 0);
-                          const northAngle = (northPos && centerX && centerY) ? Math.atan2(northPos.y - centerY, northPos.x - centerX) : 0;
-                          const toDirection = (x: number, y: number) => {
-                            const ang = Math.atan2(y - centerY, x - centerX);
-                            let rel = ang - northAngle;
-                            while (rel < 0) rel += Math.PI*2;
-                            while (rel >= Math.PI*2) rel -= Math.PI*2;
-                            const idx = Math.round(rel / ((Math.PI*2)/16)) % 16;
-                            return labels[idx];
-                          };
                           // legacy rows removed (not used in card summary)
                           const css = `@page { size: A4 portrait; margin: 22mm; }
                           *{box-sizing:border-box}
@@ -923,7 +914,7 @@ export const ImagePage: React.FC = () => {
                           } as const;
                           const countsCards = Object.entries(counts).map(([k,v])=>`<div class="card"><div class="num">${v}</div><div class="label">${k}</div></div>`).join('');
                           const summaryRows = areas.map(a=>{
-                            const cx = a.rect.x + a.rect.w/2; const cy = a.rect.y + a.rect.h/2; const dir = northPos ? toDirection(cx,cy) : '-';
+                            const dir = northPos ? resolveDominantDirection(a.rect, { center: { x: centerX, y: centerY }, north: northPos, rotationDeg: directionRotationDeg }) : '-';
                             // internal key role removed from output
                             // guidance lookup
                             const roomType = (function(){
@@ -932,10 +923,14 @@ export const ImagePage: React.FC = () => {
                                 case 'DiningTable': return 'dinning_hall';
                                 case 'Bedroom': return 'bedroom';
                                 case 'Bathroom': return 'toilet';
+                                case 'Toilet': return 'toilet';
                                 case 'Hall': return (guidance['drawing_room']? 'drawing_room' : 'hall');
                                 case 'Study': return 'study_room';
                                 case 'Puja': return 'temple';
                                 case 'GasStove': return 'kitchen';
+                                case 'Kitchen': return 'kitchen';
+                                case 'Entrance': return 'main_entrance';
+                                case 'Balcony': return null;
                                 // no default
                               }
                             })();

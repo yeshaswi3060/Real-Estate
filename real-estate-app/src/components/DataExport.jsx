@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import googleSheetsWithServiceAccount from '../services/googleSheetsWithServiceAccount';
+import pdfService from '../services/pdfService';
 import './DataExport.css';
 
 const DataExport = ({ onBack, onGoToVerification, propertyData, currentStep = 6, totalSteps = 6 }) => {
@@ -14,12 +15,7 @@ const DataExport = ({ onBack, onGoToVerification, propertyData, currentStep = 6,
 
   const progressPercentage = (currentStep / totalSteps) * 100;
 
-  // Generate and download CSV immediately when component loads
-  useEffect(() => {
-    if (propertyData && exportStatus === 'csv-ready') {
-      generateAndDownloadCSV();
-    }
-  }, [propertyData]);
+  // Removed auto CSV download on load per request
 
   const generateAndDownloadCSV = () => {
     try {
@@ -392,6 +388,75 @@ const DataExport = ({ onBack, onGoToVerification, propertyData, currentStep = 6,
 
       <main className="export-main">
         <div className="export-container">
+          <h2 className="export-title">📄 Download Final PDF Report</h2>
+          <div style={{ marginTop: '8px', marginBottom: '18px' }}>
+            <button
+              className="btn-primary"
+              onClick={async () => {
+                try {
+                  const analysisReport = (propertyData && propertyData.analysisReport) || undefined;
+                  const uploaded = (propertyData && propertyData.uploads) || {};
+                  const urlOrNull = (f) => { try { return f ? URL.createObjectURL(f) : null; } catch { return null; } };
+                  const uploadedPreviews = {
+                    flatTemplate: urlOrNull(uploaded.flatTemplate),
+                    towerFloorPlan: urlOrNull(uploaded.towerFloorPlan),
+                    particularFlatPlan: urlOrNull(uploaded.particularFlatPlan),
+                  };
+                  const urls = Object.values(uploadedPreviews).filter(Boolean);
+
+                  await pdfService.buildAndDownloadReport({
+                    projectTitle: propertyData?.projectName || 'Floor Plan Report',
+                    propertySummary: propertyData,
+                    uploadedPreviews,
+                    analysisCanvas: null,
+                    overlayCanvas: null,
+                    analysisReport,
+                    fileName: 'final-floor-plan-report.pdf',
+                  });
+
+                  urls.forEach((u) => URL.revokeObjectURL(u));
+                } catch (e) {
+                  console.error('PDF generation failed', e);
+                  alert('Failed to generate PDF');
+                }
+              }}
+            >
+              📄 Download PDF
+            </button>
+    <button
+      className="btn-secondary"
+      style={{ marginLeft: '10px' }}
+      onClick={async () => {
+        try {
+          const analysisReport = (propertyData && propertyData.analysisReport) || undefined;
+          const uploaded = (propertyData && propertyData.uploads) || {};
+          const urlOrNull = (f) => { try { return f ? URL.createObjectURL(f) : null; } catch { return null; } };
+          const uploadedPreviews = {
+            flatTemplate: urlOrNull(uploaded.flatTemplate),
+            towerFloorPlan: urlOrNull(uploaded.towerFloorPlan),
+            particularFlatPlan: urlOrNull(uploaded.particularFlatPlan),
+          };
+          const urls = Object.values(uploadedPreviews).filter(Boolean);
+
+          await pdfService.buildAndDownloadJson({
+            projectTitle: propertyData?.projectName || 'Floor Plan Report',
+            propertySummary: propertyData,
+            uploadedPreviews,
+            analysisReport,
+            fileName: 'final-floor-plan-report.json',
+          });
+
+          urls.forEach((u) => URL.revokeObjectURL(u));
+        } catch (e) {
+          console.error('JSON export failed', e);
+          alert('Failed to export JSON');
+        }
+      }}
+    >
+      ⬇️ Download JSON
+    </button>
+          </div>
+
           <h2 className="export-title">📊 Export Property Data to Google Sheets</h2>
           
           <div className="export-content">

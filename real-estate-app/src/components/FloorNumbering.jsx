@@ -1,104 +1,125 @@
 import React, { useState, useEffect } from 'react';
 import './FloorNumbering.css';
 
-const FloorNumbering = ({ onNext, onBack, propertyData, currentStep = 5, totalSteps = 6 }) => {
-  const [selectedFloor, setSelectedFloor] = useState(1);
-  const [floorNumberings, setFloorNumberings] = useState({});
-  const [isComplete, setIsComplete] = useState(false);
+const FloorNumbering = ({ onNext, onBack, propertyData, currentStep = 5, totalSteps = 8 }) => {
+  const [floorNumbering, setFloorNumbering] = useState({});
+  const [numberingMethod, setNumberingMethod] = useState('sequential'); // 'sequential', 'custom', 'mixed'
+  const [startingNumber, setStartingNumber] = useState(1);
+  const [numberingDirection, setNumberingDirection] = useState('ascending'); // 'ascending', 'descending'
+  const [customNumbering, setCustomNumbering] = useState({});
 
   // Extract data from previous steps
   const totalFloors = parseInt(propertyData?.flatDetails?.totalFloors || 0);
+  const defaultFlatsPerFloor = parseInt(propertyData?.flatDetails?.defaultFlatsPerFloor || 4);
   const floorSimilarityData = propertyData?.floorSimilarity || {};
-  const defaultFlatsPerFloor = floorSimilarityData.defaultFlatsPerFloor || 4;
-  const differentFloorConfigs = floorSimilarityData.differentFloorConfigs || {};
-  const uploadedFloorPlan = propertyData?.uploads?.towerFloorPlan;
-
-  // Function to get flats count for a specific floor
-  const getFlatsCountForFloor = (floorNumber) => {
-    if (differentFloorConfigs[floorNumber]) {
-      return differentFloorConfigs[floorNumber].flatsCount;
-    }
-    return defaultFlatsPerFloor;
-  };
-
-  // Function to get floor plan for a specific floor
-  const getFloorPlanForFloor = (floorNumber) => {
-    if (differentFloorConfigs[floorNumber]?.floorPlan) {
-      return differentFloorConfigs[floorNumber].floorPlan;
-    }
-    return uploadedFloorPlan;
-  };
+  const allFloorsAreSame = floorSimilarityData.allFloorsAreSame !== false;
 
   useEffect(() => {
-    // Initialize floor numberings for all floors
+    // Initialize floor numbering based on previous configuration
     if (totalFloors > 0) {
-      const initialNumberings = {};
+      const initialNumbering = {};
+      
       for (let floor = 1; floor <= totalFloors; floor++) {
-        const flatsCount = getFlatsCountForFloor(floor);
-        initialNumberings[floor] = Array(flatsCount).fill('');
+        const floorConfig = floorSimilarityData.floorConfigurations?.[floor];
+        const flatsCount = floorConfig?.flatsCount || defaultFlatsPerFloor;
+        
+        initialNumbering[floor] = {
+          floorNumber: floor,
+          flatsCount: flatsCount,
+          numbering: Array(flatsCount).fill().map((_, index) => ({
+            flatIndex: index,
+            flatNumber: startingNumber + index,
+            isActive: true
+          }))
+        };
       }
-      setFloorNumberings(initialNumberings);
+      
+      setFloorNumbering(initialNumbering);
     }
-  }, [totalFloors, defaultFlatsPerFloor, differentFloorConfigs]);
+  }, [totalFloors, defaultFlatsPerFloor, startingNumber, floorSimilarityData]);
 
-  useEffect(() => {
-    // Check if all floors are complete
-    const allComplete = Object.keys(floorNumberings).every(floor => 
-      floorNumberings[floor].every(flatNumber => flatNumber.trim() !== '')
-    );
-    setIsComplete(allComplete);
-  }, [floorNumberings]);
-
-  const handleFlatNumberChange = (flatIndex, value) => {
-    setFloorNumberings(prev => ({
+  const updateFloorNumbering = (floorNumber, updates) => {
+    setFloorNumbering(prev => ({
       ...prev,
-      [selectedFloor]: prev[selectedFloor].map((flatNum, index) => 
-        index === flatIndex ? value : flatNum
-      )
+      [floorNumber]: {
+        ...prev[floorNumber],
+        ...updates
+      }
     }));
   };
 
-  const handleAutoNumber = () => {
-    const currentFloorFlatsCount = getFlatsCountForFloor(selectedFloor);
-    let startNumber = 1;
-    
-    // Calculate start number based on previous floors
-    for (let floor = 1; floor < selectedFloor; floor++) {
-      startNumber += getFlatsCountForFloor(floor);
-    }
-    
-    const autoNumbers = Array.from({ length: currentFloorFlatsCount }, (_, i) => 
-      (startNumber + i).toString()
-    );
-    
-    setFloorNumberings(prev => ({
-      ...prev,
-      [selectedFloor]: autoNumbers
-    }));
-  };
-
-  const handleClearFloor = () => {
-    const currentFloorFlatsCount = getFlatsCountForFloor(selectedFloor);
-    setFloorNumberings(prev => ({
-      ...prev,
-      [selectedFloor]: Array(currentFloorFlatsCount).fill('')
-    }));
-  };
-
-  const handleCopyFromFloor = (sourceFloor) => {
-    if (floorNumberings[sourceFloor]) {
-      setFloorNumberings(prev => ({
+  const updateFlatNumber = (floorNumber, flatIndex, newNumber) => {
+    setFloorNumbering(prev => {
+      const floor = prev[floorNumber];
+      const newNumbering = [...floor.numbering];
+      newNumbering[flatIndex] = { ...newNumbering[flatIndex], flatNumber: newNumber };
+      
+      return {
         ...prev,
-        [selectedFloor]: [...floorNumberings[sourceFloor]]
-      }));
+        [floorNumber]: {
+          ...floor,
+          numbering: newNumbering
+        }
+      };
+    });
+  };
+
+  const toggleFlatActive = (floorNumber, flatIndex) => {
+    setFloorNumbering(prev => {
+      const floor = prev[floorNumber];
+      const newNumbering = [...floor.numbering];
+      newNumbering[flatIndex] = { ...newNumbering[flatIndex], isActive: !newNumbering[flatIndex].isActive };
+      
+      return {
+        ...prev,
+        [floorNumber]: {
+          ...floor,
+          numbering: newNumbering
+        }
+      };
+    });
+  };
+
+  const applySequentialNumbering = () => {
+    const newNumbering = {};
+    let currentNumber = startingNumber;
+    
+    for (let floor = 1; floor <= totalFloors; floor++) {
+      const floorData = floorNumbering[floor];
+      if (floorData) {
+        const numbering = floorData.numbering.map((flat, index) => ({
+          ...flat,
+          flatNumber: numberingDirection === 'ascending' 
+            ? currentNumber + index 
+            : currentNumber + (floorData.flatsCount - 1 - index)
+        }));
+        
+        newNumbering[floor] = {
+          ...floorData,
+          numbering: numbering
+        };
+        
+        currentNumber += floorData.flatsCount;
+      }
+    }
+    
+    setFloorNumbering(newNumbering);
+  };
+
+  const handleMethodChange = (method) => {
+    setNumberingMethod(method);
+    if (method === 'sequential') {
+      applySequentialNumbering();
     }
   };
 
   const handleSubmit = () => {
     const numberingData = {
-      floorNumberings,
-      totalFloors,
-      defaultFlatsPerFloor
+      method: numberingMethod,
+      startingNumber,
+      direction: numberingDirection,
+      floorNumbering,
+      customNumbering
     };
 
     const completeData = {
@@ -106,115 +127,248 @@ const FloorNumbering = ({ onNext, onBack, propertyData, currentStep = 5, totalSt
       floorNumbering: numberingData
     };
 
-    console.log('Complete data with floor numbering:', completeData);
+    console.log('Floor numbering data:', numberingData);
     onNext(completeData);
   };
 
   const progressPercentage = (currentStep / totalSteps) * 100;
 
-  const getFloorCompletionStatus = (floor) => {
-    if (!floorNumberings[floor]) return 'empty';
-    const filledFlats = floorNumberings[floor].filter(num => num.trim() !== '').length;
-    const totalFlatsForFloor = getFlatsCountForFloor(floor);
-    if (filledFlats === 0) return 'empty';
-    if (filledFlats === totalFlatsForFloor) return 'complete';
-    return 'partial';
-  };
+  const renderNumberingMethod = () => (
+    <div className="method-selection">
+      <h3>Choose Numbering Method</h3>
+      <p>Select how you want to number the flats across all floors.</p>
+      
+      <div className="method-options">
+        <label className={`method-option ${numberingMethod === 'sequential' ? 'selected' : ''}`}>
+          <input
+            type="radio"
+            name="numberingMethod"
+            value="sequential"
+            checked={numberingMethod === 'sequential'}
+            onChange={(e) => handleMethodChange(e.target.value)}
+          />
+          <div className="option-content">
+            <span className="option-icon">🔢</span>
+            <div className="option-text">
+              <strong>Sequential Numbering</strong>
+              <p>Number flats sequentially across all floors (1, 2, 3, 4, 5, 6...)</p>
+            </div>
+          </div>
+        </label>
 
-  const renderFloorPlan = () => {
-    const currentFloorFlatsCount = getFlatsCountForFloor(selectedFloor);
-    const currentFloorNumbers = floorNumberings[selectedFloor] || Array(currentFloorFlatsCount).fill('');
-    const currentFloorPlan = getFloorPlanForFloor(selectedFloor);
-    
-    return (
-      <div className="floor-plan-container">
-        <div className="floor-plan-header">
-          <h3>Floor {selectedFloor} - Flat Numbering</h3>
-          <div className="floor-info">
-            <span className="flats-count-badge">{currentFloorFlatsCount} flats</span>
-            {differentFloorConfigs[selectedFloor] && (
-              <span className="different-floor-badge">Different Layout</span>
-            )}
+        <label className={`method-option ${numberingMethod === 'custom' ? 'selected' : ''}`}>
+          <input
+            type="radio"
+            name="numberingMethod"
+            value="custom"
+            checked={numberingMethod === 'custom'}
+            onChange={(e) => handleMethodChange(e.target.value)}
+          />
+          <div className="option-content">
+            <span className="option-icon">✏️</span>
+            <div className="option-text">
+              <strong>Custom Numbering</strong>
+              <p>Manually assign numbers to each flat individually</p>
+            </div>
           </div>
-          <div className="floor-actions">
-            <button 
-              type="button" 
-              onClick={handleAutoNumber}
-              className="auto-number-btn"
-            >
-              Auto Number
-            </button>
-            <button 
-              type="button" 
-              onClick={handleClearFloor}
-              className="clear-btn"
-            >
-              Clear All
-            </button>
+        </label>
+
+        <label className={`method-option ${numberingMethod === 'mixed' ? 'selected' : ''}`}>
+          <input
+            type="radio"
+            name="numberingMethod"
+            value="mixed"
+            checked={numberingMethod === 'mixed'}
+            onChange={(e) => handleMethodChange(e.target.value)}
+          />
+          <div className="option-content">
+            <span className="option-icon">🔄</span>
+            <div className="option-text">
+              <strong>Mixed Numbering</strong>
+              <p>Use different numbering schemes for different floors</p>
+            </div>
           </div>
+        </label>
+      </div>
+    </div>
+  );
+
+  const renderSequentialSettings = () => (
+    <div className="sequential-settings">
+      <h4>Sequential Numbering Settings</h4>
+      <div className="settings-grid">
+        <div className="setting-field">
+          <label htmlFor="startingNumber">Starting Number:</label>
+          <input
+            type="number"
+            id="startingNumber"
+            min="1"
+            value={startingNumber}
+            onChange={(e) => setStartingNumber(parseInt(e.target.value) || 1)}
+            className="number-input"
+          />
         </div>
+        
+        <div className="setting-field">
+          <label htmlFor="numberingDirection">Numbering Direction:</label>
+          <select
+            id="numberingDirection"
+            value={numberingDirection}
+            onChange={(e) => setNumberingDirection(e.target.value)}
+            className="direction-select"
+          >
+            <option value="ascending">Ascending (1, 2, 3...)</option>
+            <option value="descending">Descending (3, 2, 1...)</option>
+          </select>
+        </div>
+      </div>
+      
+      <button 
+        type="button" 
+        onClick={applySequentialNumbering}
+        className="apply-sequential-btn"
+      >
+        Apply Sequential Numbering
+      </button>
+    </div>
+  );
 
-        {currentFloorPlan && (
-          <div className="reference-plan">
-            <h4>Floor Plan Reference:</h4>
-            <img src={URL.createObjectURL(currentFloorPlan)} alt="Floor Plan Reference" />
+  const renderFloorNumbering = () => (
+    <div className="floor-numbering-section">
+      <h3>Floor Numbering Configuration</h3>
+      <p>Configure the numbering for each floor and flat.</p>
+      
+      <div className="floors-numbering-container">
+        {Array.from({ length: totalFloors }, (_, i) => i + 1).map(floorNumber => {
+          const floorData = floorNumbering[floorNumber];
+          if (!floorData) return null;
+          
+          return (
+            <div key={floorNumber} className="floor-numbering-card">
+              <div className="floor-header">
+                <h4>Floor {floorNumber}</h4>
+                <span className="flats-count">{floorData.flatsCount} flats</span>
+              </div>
+              
+              <div className="flats-numbering-grid">
+                {floorData.numbering.map((flat, index) => (
+                  <div key={index} className={`flat-numbering-item ${!flat.isActive ? 'inactive' : ''}`}>
+                    <div className="flat-header">
+                      <label className="flat-checkbox">
+                        <input
+                          type="checkbox"
+                          checked={flat.isActive}
+                          onChange={() => toggleFlatActive(floorNumber, index)}
+                        />
+                        <span>Flat {index + 1}</span>
+                      </label>
+                    </div>
+                    
+                    {flat.isActive && (
+                      <div className="flat-number-input">
+                        <label>Flat Number:</label>
+                        <input
+                          type="number"
+                          min="1"
+                          value={flat.flatNumber}
+                          onChange={(e) => updateFlatNumber(floorNumber, index, parseInt(e.target.value) || 1)}
+                          className="flat-number-field"
+                        />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const renderSummary = () => {
+    const totalActiveFlats = Object.values(floorNumbering).reduce((sum, floor) => {
+      return sum + floor.numbering.filter(flat => flat.isActive).length;
+    }, 0);
+    
+    const usedNumbers = new Set();
+    const duplicateNumbers = [];
+    
+    Object.values(floorNumbering).forEach(floor => {
+      floor.numbering.forEach(flat => {
+        if (flat.isActive) {
+          if (usedNumbers.has(flat.flatNumber)) {
+            duplicateNumbers.push(flat.flatNumber);
+          } else {
+            usedNumbers.add(flat.flatNumber);
+          }
+        }
+      });
+    });
+
+    return (
+      <div className="numbering-summary">
+        <h3>Numbering Summary</h3>
+        <p>Review your floor numbering configuration before proceeding.</p>
+        
+        <div className="summary-grid">
+          <div className="summary-card">
+            <h4>Overview</h4>
+            <div className="summary-stats">
+              <div className="stat-item">
+                <span>Total Floors:</span>
+                <span>{totalFloors}</span>
+              </div>
+              <div className="stat-item">
+                <span>Total Active Flats:</span>
+                <span>{totalActiveFlats}</span>
+              </div>
+              <div className="stat-item">
+                <span>Numbering Method:</span>
+                <span>{numberingMethod.charAt(0).toUpperCase() + numberingMethod.slice(1)}</span>
+              </div>
+              <div className="stat-item">
+                <span>Starting Number:</span>
+                <span>{startingNumber}</span>
+              </div>
+              <div className="stat-item">
+                <span>Direction:</span>
+                <span>{numberingDirection.charAt(0).toUpperCase() + numberingDirection.slice(1)}</span>
+              </div>
+              <div className="stat-item">
+                <span>Duplicate Numbers:</span>
+                <span className={duplicateNumbers.length > 0 ? 'error' : 'success'}>
+                  {duplicateNumbers.length > 0 ? `${duplicateNumbers.length} found` : 'None'}
+                </span>
+              </div>
+            </div>
           </div>
-        )}
 
-        <div className="floor-layout">
-          <div className="floor-grid">
-            {currentFloorNumbers.map((flatNumber, index) => (
-              <div key={index} className="flat-position">
-                <label className="flat-label">Flat {index + 1}</label>
-                <input
-                  type="text"
-                  value={flatNumber}
-                  onChange={(e) => handleFlatNumberChange(index, e.target.value)}
-                  placeholder={`${(() => {
-                    let startNum = 1;
-                    for (let f = 1; f < selectedFloor; f++) {
-                      startNum += getFlatsCountForFloor(f);
-                    }
-                    return startNum + index;
-                  })()}`}
-                  className="flat-number-input"
-                />
-                <div className="flat-visual">
-                  <div className="flat-box">
-                    <span className="flat-number-display">
-                      {flatNumber || `${(() => {
-                        let startNum = 1;
-                        for (let f = 1; f < selectedFloor; f++) {
-                          startNum += getFlatsCountForFloor(f);
-                        }
-                        return startNum + index;
-                      })()}`}
+          <div className="summary-card">
+            <h4>Floor Details</h4>
+            <div className="floor-summary-list">
+              {Object.entries(floorNumbering).map(([floor, data]) => {
+                const activeFlats = data.numbering.filter(flat => flat.isActive);
+                const flatNumbers = activeFlats.map(flat => flat.flatNumber).sort((a, b) => a - b);
+                
+                return (
+                  <div key={floor} className="floor-summary-item">
+                    <span className="floor-name">Floor {floor}</span>
+                    <span className="floor-details">
+                      {activeFlats.length} flats: {flatNumbers.join(', ')}
                     </span>
                   </div>
-                </div>
-              </div>
-            ))}
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {selectedFloor > 1 && (
-          <div className="copy-options">
-            <label>Copy numbering from another floor:</label>
-            <div className="copy-buttons">
-              {Array.from({ length: totalFloors }, (_, i) => i + 1)
-                .filter(floor => floor !== selectedFloor)
-                .map(floor => (
-                  <button
-                    key={floor}
-                    type="button"
-                    onClick={() => handleCopyFromFloor(floor)}
-                    className="copy-btn"
-                    disabled={getFloorCompletionStatus(floor) === 'empty'}
-                  >
-                    Copy from Floor {floor}
-                  </button>
-                ))}
-            </div>
+        {duplicateNumbers.length > 0 && (
+          <div className="duplicate-warning">
+            <h4>⚠️ Duplicate Numbers Found</h4>
+            <p>The following numbers are used multiple times: {duplicateNumbers.join(', ')}</p>
+            <p>Please ensure each flat has a unique number.</p>
           </div>
         )}
       </div>
@@ -248,80 +402,20 @@ const FloorNumbering = ({ onNext, onBack, propertyData, currentStep = 5, totalSt
         <div className="form-container">
           <h2 className="form-title">Floor Numbering Configuration</h2>
           
-          <div className="floor-selector-section">
-            <div className="floor-selector">
-              <label htmlFor="floorSelect">Select Floor to Configure:</label>
-              <select
-                id="floorSelect"
-                value={selectedFloor}
-                onChange={(e) => setSelectedFloor(parseInt(e.target.value))}
-                className="floor-dropdown"
-              >
-                {Array.from({ length: totalFloors }, (_, i) => i + 1).map(floor => (
-                  <option key={floor} value={floor}>
-                    Floor {floor}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="floor-status-overview">
-              <h4>Configuration Status:</h4>
-              <div className="floor-status-grid">
-                {Array.from({ length: totalFloors }, (_, i) => i + 1).map(floor => (
-                  <div 
-                    key={floor} 
-                    className={`floor-status-item ${getFloorCompletionStatus(floor)} ${floor === selectedFloor ? 'selected' : ''}`}
-                    onClick={() => setSelectedFloor(floor)}
-                  >
-                    <span className="floor-number">Floor {floor}</span>
-                    <div className="status-indicator">
-                      {getFloorCompletionStatus(floor) === 'complete' && '✓'}
-                      {getFloorCompletionStatus(floor) === 'partial' && '◐'}
-                      {getFloorCompletionStatus(floor) === 'empty' && '○'}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {renderFloorPlan()}
-
-          <div className="completion-summary">
-            <div className="summary-stats">
-              <div className="stat-item">
-                <span className="stat-label">Total Floors:</span>
-                <span className="stat-value">{totalFloors}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">Avg Flats per Floor:</span>
-                <span className="stat-value">
-                  {Math.round(Array.from({ length: totalFloors }, (_, i) => getFlatsCountForFloor(i + 1))
-                    .reduce((sum, count) => sum + count, 0) / totalFloors)}
-                </span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">Total Flats:</span>
-                <span className="stat-value">
-                  {Array.from({ length: totalFloors }, (_, i) => getFlatsCountForFloor(i + 1))
-                    .reduce((sum, count) => sum + count, 0)}
-                </span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">Configured:</span>
-                <span className="stat-value">
-                  {Object.values(floorNumberings).reduce((total, floor) => 
-                    total + floor.filter(num => num.trim() !== '').length, 0
-                  )} / {Array.from({ length: totalFloors }, (_, i) => getFlatsCountForFloor(i + 1))
-                    .reduce((sum, count) => sum + count, 0)}
-                </span>
-              </div>
-            </div>
-          </div>
+          {renderNumberingMethod()}
+          
+          {numberingMethod === 'sequential' && renderSequentialSettings()}
+          
+          {renderFloorNumbering()}
+          
+          {renderSummary()}
 
           <div className="form-actions">
-            <button type="button" onClick={onBack} className="back-btn">
+            <button 
+              type="button" 
+              onClick={onBack}
+              className="back-btn"
+            >
               ← Back to Floor Similarity
             </button>
             
@@ -329,9 +423,8 @@ const FloorNumbering = ({ onNext, onBack, propertyData, currentStep = 5, totalSt
               type="button" 
               onClick={handleSubmit}
               className="submit-btn"
-              disabled={!isComplete}
             >
-              {isComplete ? 'Export to Google Sheets →' : `Configure Remaining Floors (${Object.keys(floorNumberings).filter(floor => getFloorCompletionStatus(floor) !== 'complete').length} left)`}
+              Continue to Tower Configuration →
             </button>
           </div>
         </div>

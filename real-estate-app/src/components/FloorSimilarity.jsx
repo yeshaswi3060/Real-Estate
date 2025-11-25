@@ -13,20 +13,22 @@ const FloorSimilarity = ({ onNext, onBack, propertyData, currentStep = 4, totalS
   // Extract data from previous steps
   const totalFloors = parseInt(propertyData?.flatDetails?.totalFloors || 0);
   const uploadedFloorPlan = propertyData?.uploads?.towerFloorPlan;
+  const defaultFlatsFromUpload = parseInt(propertyData?.flatDetails?.defaultFlatsPerFloor || 4);
 
   useEffect(() => {
     // Initialize floor configurations
     if (totalFloors > 0) {
       const initialConfigs = {};
       const initialFlatGroups = {};
+      const actualFlatsPerFloor = defaultFlatsFromUpload || defaultFlatsPerFloor;
       
       for (let floor = 1; floor <= totalFloors; floor++) {
         initialConfigs[floor] = {
           isActive: true,
-          flatsCount: defaultFlatsPerFloor,
+          flatsCount: actualFlatsPerFloor,
           rotation: 0,
           isMirrored: false,
-          flatConfigurations: Array(defaultFlatsPerFloor).fill().map((_, index) => ({
+          flatConfigurations: Array(actualFlatsPerFloor).fill().map((_, index) => ({
             flatNumber: index + 1,
             isActive: true,
             rotation: 0,
@@ -40,8 +42,9 @@ const FloorSimilarity = ({ onNext, onBack, propertyData, currentStep = 4, totalS
       
       setFloorConfigurations(initialConfigs);
       setFlatGroups(initialFlatGroups);
+      setDefaultFlatsPerFloor(actualFlatsPerFloor);
     }
-  }, [totalFloors, defaultFlatsPerFloor]);
+  }, [totalFloors, defaultFlatsFromUpload]);
 
   const updateFloorConfig = (floorNumber, updates) => {
     setFloorConfigurations(prev => ({
@@ -79,7 +82,9 @@ const FloorSimilarity = ({ onNext, onBack, propertyData, currentStep = 4, totalS
       color: `hsl(${Math.random() * 360}, 70%, 50%)`,
       flats: [],
       rotation: 0,
-      isMirrored: false
+      isMirrored: false,
+      uploadedImage: null,
+      imagePreview: null
     };
     
     setFlatGroups(prev => ({
@@ -191,6 +196,27 @@ const FloorSimilarity = ({ onNext, onBack, propertyData, currentStep = 4, totalS
 
   const handleFloorPlanUpload = (floorNumber, file) => {
     handleDifferentFloorConfigChange(floorNumber, 'floorPlan', file);
+  };
+
+  const handleGroupImageUpload = (floorNumber, groupId, file) => {
+    if (file && file.type.startsWith('image/')) {
+      const previewUrl = URL.createObjectURL(file);
+      updateFlatGroup(floorNumber, groupId, {
+        uploadedImage: file,
+        imagePreview: previewUrl
+      });
+    }
+  };
+
+  const removeGroupImage = (floorNumber, groupId) => {
+    const group = flatGroups[floorNumber]?.find(g => g.id === groupId);
+    if (group?.imagePreview) {
+      URL.revokeObjectURL(group.imagePreview);
+    }
+    updateFlatGroup(floorNumber, groupId, {
+      uploadedImage: null,
+      imagePreview: null
+    });
   };
 
   const handleSubmit = () => {
@@ -336,6 +362,47 @@ const FloorSimilarity = ({ onNext, onBack, propertyData, currentStep = 4, totalS
                                 </label>
                               </div>
                             </div>
+                            
+                            {/* Group Image Upload Section */}
+                            <div className="group-image-upload">
+                              <label className="group-image-label">
+                                <span>Group Image:</span>
+                                <div className="group-upload-area">
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => e.target.files[0] && handleGroupImageUpload(floorNumber, group.id, e.target.files[0])}
+                                    className="group-file-input"
+                                    id={`group-image-${floorNumber}-${group.id}`}
+                                  />
+                                  <label 
+                                    htmlFor={`group-image-${floorNumber}-${group.id}`}
+                                    className="group-upload-button"
+                                  >
+                                    {group.imagePreview ? 'Change Image' : 'Upload Image'}
+                                  </label>
+                                </div>
+                              </label>
+                              
+                              {group.imagePreview && (
+                                <div className="group-image-preview">
+                                  <img 
+                                    src={group.imagePreview} 
+                                    alt={`${group.name} preview`}
+                                    className="group-preview-img"
+                                  />
+                                  <button 
+                                    type="button"
+                                    onClick={() => removeGroupImage(floorNumber, group.id)}
+                                    className="remove-group-image-btn"
+                                    title="Remove image"
+                                  >
+                                    ❌
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                            
                             <div className="group-flats">
                               {group.flats.map(flatIndex => (
                                 <span key={flatIndex} className="group-flat-badge" style={{ backgroundColor: group.color }}>
